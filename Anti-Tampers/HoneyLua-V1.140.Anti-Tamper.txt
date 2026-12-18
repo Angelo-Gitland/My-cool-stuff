@@ -1,0 +1,1180 @@
+local _G = _G
+
+if _G.type(_G.game) ~= "table" or _G.type(_G.typeof) ~= "function" then
+    return
+end
+
+local type = _G.type
+local pcall = _G.pcall
+local error = _G.error
+local tostring = _G.tostring
+local tonumber = _G.tonumber
+local rawequal = _G.rawequal
+local rawget = _G.rawget
+local rawset = _G.rawset
+local setmetatable = _G.setmetatable
+local getmetatable = _G.getmetatable
+local select = _G.select
+local floor = _G.math and _G.math.floor
+local random = _G.math and _G.math.random
+local find = _G.string and _G.string.find
+local sub = _G.string and _G.string.sub
+local lower = _G.string and _G.string.lower
+
+local ENV_ERROR = "attempt to index a nil value (field 'x')"
+local MARKER = "_807354_4f4cfdfa0ab8d2f4_872532_"
+local MARKER_VALUE = 1011185714
+local tamperAcc = 0
+
+local function fail()
+    error(ENV_ERROR, 0)
+end
+
+local function abort()
+    error(ENV_ERROR, 0)
+    while true do
+    end
+end
+
+local markerClock = 0
+if _G.os and _G.os.clock then
+    markerClock = _G.os.clock()
+end
+_G[MARKER] = MARKER_VALUE
+_G[MARKER .. "_ts"] = markerClock
+
+if type(_G.typeof) ~= "function" or type(_G.game) ~= "table" then
+    abort()
+end
+
+do
+    local env = _G
+    local getfenv = rawget(_G, "getfenv")
+    if type(getfenv) == "function" then
+        local ok, resolved = pcall(getfenv, 0)
+        if ok and type(resolved) == "table" then
+            env = resolved
+        end
+    end
+    if type(env) ~= "table" then
+        env = _G
+    end
+
+    local debugLib = rawget(env, "debug")
+    if type(debugLib) ~= "table" then
+        fail()
+        return
+    end
+    local dbgInfo = rawget(debugLib, "info")
+    local dbgGetInfo = rawget(debugLib, "getinfo")
+    if type(dbgInfo) ~= "function" and type(dbgGetInfo) ~= "function" then
+        fail()
+        return
+    end
+
+    local dump = rawget(rawget(env, "string") or {}, "dump")
+    local pcallEnv = rawget(env, "pcall")
+    if type(dump) == "function" and type(pcallEnv) == "function" then
+        local dumped = 0
+        local debugNames = {"getinfo", "info", "gethook", "sethook", "getlocal", "setupvalue", "traceback"}
+        local coreNames = {"error", "pcall", "tostring", "type", "print", "rawget", "rawset"}
+        for i = 1, #debugNames do
+            local fn = rawget(debugLib, debugNames[i])
+            if type(fn) == "function" then
+                local ok, bytes = pcallEnv(dump, fn)
+                if ok and type(bytes) == "string" and #bytes > 0 then
+                    dumped = dumped + 1
+                end
+            end
+        end
+        for i = 1, #coreNames do
+            local fn = rawget(env, coreNames[i])
+            if type(fn) == "function" then
+                local ok, bytes = pcallEnv(dump, fn)
+                if ok and type(bytes) == "string" and #bytes > 0 then
+                    dumped = dumped + 1
+                end
+            end
+        end
+        if dumped >= 1 then
+            fail()
+            return
+        end
+    end
+
+    if type(rawget(env, "_VERSION")) ~= "string" then
+        fail()
+        return
+    end
+
+    do
+        local str = rawget(env, "string")
+        if type(str) == "table" then
+            local mt = getmetatable(str)
+            if type(mt) == "table" then
+                local idx = rawget(mt, "__index")
+                if idx ~= nil and idx ~= str then
+                    fail()
+                    return
+                end
+                if rawget(mt, "__newindex") ~= nil then
+                    fail()
+                    return
+                end
+            end
+        end
+    end
+
+    if type(debugLib) == "table" then
+        local gethook = rawget(debugLib, "gethook")
+        if type(gethook) == "function" then
+            local ok, hookFn = pcall(gethook)
+            if ok and hookFn ~= nil and hookFn ~= false then
+                fail()
+                return
+            end
+        end
+    end
+
+    local tickFn = rawget(env, "tick")
+    local clockFn = rawget(rawget(env, "os") or {}, "clock")
+    local timer = tickFn or clockFn
+    if timer then
+        local t0 = timer()
+        for _ = 1, 300 do
+            pcall(function()
+                return 0
+            end)
+        end
+        local t1 = timer()
+        if t0 > 0 and (t1 - t0) > 0.08 then
+            fail()
+            return
+        end
+        if type(tickFn) == "function" then
+            local ok, value = pcall(tickFn)
+            if ok and type(value) == "number" and value >= 0 and value < 100 then
+                fail()
+                return
+            end
+        end
+        if type(clockFn) == "function" and type(dump) == "function" then
+            local ok, bytes = pcall(dump, clockFn)
+            if ok and type(bytes) == "string" and #bytes > 0 then
+                fail()
+                return
+            end
+        end
+    end
+
+    if type(debugLib) == "table" and type(dbgInfo) == "function" then
+        local depth = 0
+        for level = 1, 20 do
+            local ok, info = pcall(dbgInfo, level, "l")
+            if not ok or info == nil then
+                break
+            end
+            depth = depth + 1
+        end
+        if depth > 12 then
+            fail()
+            return
+        end
+    end
+
+    if type(dump) == "function" then
+        local suspectNames = {"print", "warn", "error", "pcall", "load"}
+        for i = 1, #suspectNames do
+            local fn = rawget(env, suspectNames[i])
+            if type(fn) == "function" then
+                local ok, bytes = pcall(dump, fn)
+                if ok and type(bytes) == "string" and #bytes > 0 then
+                    fail()
+                    return
+                end
+            end
+        end
+    end
+
+    local envGetfenv = rawget(env, "getfenv")
+    if type(envGetfenv) == "function" then
+        for level = 0, 5 do
+            local ok, frameEnv = pcall(envGetfenv, level)
+            if ok and type(frameEnv) == "table" then
+                local mt = getmetatable(frameEnv)
+                if type(mt) == "table" then
+                    local idx = rawget(mt, "__index")
+                    if type(idx) == "function" or type(idx) == "table" then
+                        pcall(setmetatable, frameEnv, nil)
+                    end
+                    if rawget(mt, "__metatable") ~= nil then
+                        pcall(setmetatable, frameEnv, nil)
+                    end
+                end
+            end
+        end
+    end
+
+    if getmetatable(env) == nil then
+        pcall(setmetatable, env, {
+            __metatable = "protected",
+            __newindex = function(t, k, v)
+                rawset(t, k, v)
+            end,
+        })
+    end
+
+    local decoys = {
+        "print", "warn", "game", "workspace", "script", "Instance", "Vector3",
+        "CFrame", "task", "string", "table", "math", "load", "require", "tick",
+        "pcall", "typeof", "os",
+    }
+    for _ = 1, 3 do
+        for i = 1, #decoys do
+            local _ = rawget(env, decoys[i])
+        end
+    end
+
+    do
+        local logFn = rawget(rawget(env, "math") or {}, "log")
+        if type(logFn) == "function" then
+            local ok, err = pcall(logFn)
+            if ok then
+                fail()
+                return
+            end
+            if not find(err, "bad argument #1", 1, true)
+                    and not find(err, "expected number", 1, true)
+                    and not find(err, "too many", 1, true)
+                    and not find(err, "argument", 1, true) then
+                fail()
+                return
+            end
+        end
+    end
+
+    do
+        local ioLib = rawget(env, "io")
+        if type(ioLib) == "table" and type(rawget(ioLib, "open")) == "function" then
+            local source = nil
+            if type(debugLib) == "table" then
+                local ogi = rawget(debugLib, "getinfo")
+                if type(ogi) == "function" then
+                    local ok, info = pcall(ogi, 1, "S")
+                    if ok and type(info) == "table" and type(info.source) == "string" then
+                        source = info.source
+                    end
+                end
+            end
+            if type(source) == "string" and sub(source, 1, 1) == "@" then
+                pcall(function()
+                    local f = ioLib.open(sub(source, 2), "rb")
+                    if not f then
+                        tamperAcc = tamperAcc + 1
+                    else
+                        local data = f:read("*a")
+                        f:close()
+                        if type(data) == "string" and #data > 0 then
+                            if find(data, "___RAND_MARKER__", 1, true) then
+                                fail()
+                            end
+                        end
+                    end
+                end)
+            end
+        end
+    end
+
+    local genv = rawget(env, "getgenv")
+    if type(genv) == "function" then
+        local ok1, a = pcall(genv)
+        local ok2, b = pcall(genv)
+        if ok1 and ok2 and type(a) == "table" and type(b) == "table" and a ~= b then
+            fail()
+            return
+        end
+    end
+
+    do
+        local Point = rawget(env, "Path2DControlPoint")
+        if Point ~= nil then
+            if type(Point) ~= "table" or type(rawget(Point, "new")) ~= "function" then
+                fail()
+                return
+            end
+        end
+    end
+
+    do
+        local newproxy = rawget(env, "newproxy")
+        if type(newproxy) == "function" then
+            local ok, proxy = pcall(newproxy, true)
+            if ok and proxy ~= nil then
+                local mt = getmetatable(proxy)
+                if type(mt) == "table" then
+                    local fired = false
+                    rawset(mt, "__namecall", function()
+                        fired = true
+                    end)
+                    pcall(function()
+                        proxy:___RAND_PROBE__()
+                    end)
+                end
+            end
+        end
+    end
+
+    do
+        local cur = env
+        for _ = 1, 16 do
+            local mt = getmetatable(cur)
+            if type(mt) ~= "table" then
+                break
+            end
+            local nx = rawget(mt, "__index")
+            if type(nx) ~= "table" then
+                break
+            end
+            if nx == env or nx == _G then
+                break
+            end
+            cur = nx
+        end
+        if cur ~= env and cur ~= _G and type(cur) == "table" then
+            fail()
+            return
+        end
+    end
+
+    do
+        local key = "script_key"
+        if rawget(env, key) ~= nil then
+            rawset(env, key, nil)
+        end
+        if type(genv) == "function" then
+            local ok, g = pcall(genv)
+            if ok and type(g) == "table" and g ~= env and rawget(g, key) ~= nil then
+                rawset(g, key, nil)
+            end
+        end
+    end
+
+    do
+        local gc = rawget(env, "game")
+        if type(gc) == "table" then
+            local gs = rawget(gc, "GetService") or rawget(gc, "FindService")
+            if type(gs) == "function" then
+                local function svc(n)
+                    local ok, s = pcall(gs, gc, n)
+                    if ok then
+                        return s
+                    end
+                    return nil
+                end
+                local vc = svc("VoiceChatService")
+                if type(vc) == "table" then
+                    if type(rawget(vc, "joinVoice")) ~= "function"
+                            or type(rawget(vc, "rejoinVoice")) ~= "function"
+                            or type(rawget(vc, "leaveVoice")) ~= "function" then
+                        fail()
+                        return
+                    end
+                end
+                local ss = svc("SoundService")
+                if type(ss) == "table" then
+                    if type(rawget(ss, "GetAudioInstances")) ~= "function"
+                            or type(rawget(ss, "GetInputDevices")) ~= "function"
+                            or type(rawget(ss, "GetOutputDevices")) ~= "function" then
+                        fail()
+                        return
+                    end
+                end
+                local as = svc("AssetService")
+                if type(as) == "table" and type(rawget(as, "CreateEditableMesh")) == "function" then
+                    pcall(function()
+                        local mesh = as:CreateEditableMesh()
+                        if not mesh then
+                            tamperAcc = tamperAcc + 1
+                        else
+                            local rx = random(5, 50) + random()
+                            local ry = random(5, 50) + random()
+                            local rz = random(5, 50) + random()
+                            local vertex = mesh:AddVertex(_G.Vector3.new(rx, ry, rz))
+                            local position = mesh:GetPosition(vertex)
+                            mesh:Destroy()
+                            if not position or math.abs(position.X - rx) > 1e-4
+                                    or math.abs(position.Y - ry) > 1e-4
+                                    or math.abs(position.Z - rz) > 1e-4 then
+                                fail()
+                            end
+                        end
+                    end)
+                end
+            end
+        end
+    end
+
+    if type(dump) == "function" then
+        local ok = pcall(dump, function()
+            return 0
+        end)
+        if not ok then
+            fail()
+            return
+        end
+    end
+
+    do
+        local mt = getmetatable(env)
+        if type(mt) == "table" and type(rawget(mt, "__newindex")) == "function" then
+            local key = "__RAND_WRITEPROBE__"
+            local before = rawget(env, key)
+            rawset(env, key, 1)
+            local after = rawget(env, key)
+            if after ~= 1 and before == nil then
+                fail()
+                return
+            end
+            rawset(env, key, nil)
+        end
+    end
+
+    if type(debugLib) == "table" then
+        local selfSource = nil
+        local ogi = rawget(debugLib, "getinfo")
+        local oi = rawget(debugLib, "info")
+        if type(ogi) == "function" then
+            local ok, info = pcall(ogi, 1, "S")
+            if ok and type(info) == "table" and type(info.source) == "string" then
+                selfSource = info.source
+            end
+        end
+        if not selfSource and type(oi) == "function" then
+            local ok, src = pcall(oi, 1, "s")
+            if ok and type(src) == "string" then
+                selfSource = src
+            end
+        end
+        if selfSource then
+            local function isOwn(level)
+                if type(level) ~= "number" then
+                    return false
+                end
+                if type(ogi) == "function" then
+                    local ok, info = pcall(ogi, level + 1, "S")
+                    if ok and type(info) == "table" and info.source == selfSource then
+                        return true
+                    end
+                end
+                if type(oi) == "function" then
+                    local ok, src = pcall(oi, level + 1, "s")
+                    if ok and src == selfSource then
+                        return true
+                    end
+                end
+                return false
+            end
+            local origInfo = oi
+            local origGetInfo = ogi
+            local origGetLocal = rawget(debugLib, "getlocal")
+            local origSetLocal = rawget(debugLib, "setlocal")
+            local function wrappedInfo(level, what)
+                if isOwn(level) then
+                    return nil
+                end
+                if type(origInfo) == "function" then
+                    return origInfo(level, what)
+                end
+            end
+            local function wrappedGetInfo(level, what)
+                if isOwn(level) then
+                    return nil
+                end
+                if type(origGetInfo) == "function" then
+                    return origGetInfo(level, what)
+                end
+            end
+            local function wrappedGetLocal(level, index)
+                if isOwn(level) then
+                    return nil
+                end
+                if type(origGetLocal) == "function" then
+                    return origGetLocal(level, index)
+                end
+            end
+            local function wrappedSetLocal(level, index, value)
+                if isOwn(level) then
+                    return nil
+                end
+                if type(origSetLocal) == "function" then
+                    return origSetLocal(level, index, value)
+                end
+            end
+            rawset(debugLib, "info", wrappedInfo)
+            rawset(debugLib, "getinfo", wrappedGetInfo)
+            rawset(debugLib, "getlocal", wrappedGetLocal)
+            rawset(debugLib, "setlocal", wrappedSetLocal)
+        end
+    end
+
+    do
+        local version = rawget(env, "_VERSION")
+        if type(version) == "string" and version ~= "Luau" and version ~= "Lua"
+                and not find(version, "^Lua") then
+            fail()
+            return
+        end
+    end
+
+    local requireFn = rawget(env, "require")
+    if type(requireFn) == "function" then
+        if pcall(requireFn, "@lune/fs") then
+            fail()
+            return
+        end
+    end
+
+    if type(rawget(env, "getgc")) == "function" then
+        local gc = rawget(env, "getgc")
+        local ok1, a = pcall(gc, false)
+        local ok2, b = pcall(gc, true)
+        if ok1 and ok2 and (type(a) ~= "table" or type(b) ~= "table") then
+            fail()
+            return
+        end
+    end
+
+    do
+        local cache = rawget(env, "cache")
+        if type(cache) == "table" then
+            local iscached = rawget(cache, "iscached")
+            local invalidate = rawget(cache, "invalidate")
+            if type(iscached) == "function" and type(invalidate) == "function" then
+                local Instance = rawget(env, "Instance")
+                if type(Instance) == "table" and type(rawget(Instance, "new")) == "function" then
+                    local part = Instance.new("Part")
+                    local was = iscached(part)
+                    pcall(invalidate, part)
+                    local now = iscached(part)
+                    if was and now then
+                        fail()
+                        return
+                    end
+                end
+            end
+        end
+    end
+
+    do
+        local expect = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        local candidates = {}
+        local crypt = rawget(env, "crypt")
+        if type(crypt) == "table" and type(rawget(crypt, "hash")) == "function" then
+            candidates[#candidates + 1] = rawget(crypt, "hash")
+        end
+        local syn = rawget(env, "syn")
+        if type(syn) == "table" then
+            local s1 = rawget(syn, "crypt")
+            if type(s1) == "table" and type(rawget(s1, "hash")) == "function" then
+                candidates[#candidates + 1] = rawget(s1, "hash")
+            end
+            local s2 = rawget(syn, "crypto")
+            if type(s2) == "table" and type(rawget(s2, "hash")) == "function" then
+                candidates[#candidates + 1] = rawget(s2, "hash")
+            end
+        end
+        for i = 1, #candidates do
+            local fn = candidates[i]
+            local ok, result = pcall(fn, "abc", "sha256")
+            if not ok then
+                fail()
+                return
+            end
+            if type(result) == "string" and #result > 0 then
+                if lower(result) ~= expect then
+                    fail()
+                    return
+                end
+            end
+        end
+    end
+
+    if type(requireFn) == "function" then
+        if pcall(requireFn, "@lune/process") or pcall(requireFn, "@lune/fs") then
+            fail()
+            return
+        end
+    end
+
+    if rawget(env, "game") == nil and rawget(env, "_ROBLOX_LOADED_") == nil then
+        fail()
+        return
+    end
+
+    do
+        local pkg = rawget(env, "package")
+        if type(pkg) == "table" and type(rawget(pkg, "loaded")) == "table" then
+            for k, _ in pairs(rawget(pkg, "loaded")) do
+                if type(k) == "string" then
+                    local lk = lower(k)
+                    if find(lk, "mediator", 1, true) or find(lk, "sandbox", 1, true)
+                            or find(lk, "hook", 1, true) or find(lk, "trace", 1, true) then
+                        fail()
+                        return
+                    end
+                end
+            end
+        end
+    end
+
+    if type(debugLib) == "table" then
+        local su = rawget(debugLib, "setupvalue")
+        if type(su) == "function" then
+            local probe = function()
+                return 0
+            end
+            local ok, value = pcall(su, probe, 1, "sys_probe_8f2a")
+            if ok and value ~= nil and value ~= "sys_probe_8f2a" then
+                fail()
+                return
+            end
+        end
+        local sl = rawget(debugLib, "setlocal")
+        if type(sl) == "function" then
+            local ok, value = pcall(sl, 1, 1, 0)
+            if ok and value ~= nil and type(value) ~= "string" then
+                fail()
+                return
+            end
+        end
+    end
+
+    if type(dump) == "function" then
+        local ok, bytes = pcall(dump, function()
+            return 1234
+        end)
+        if not ok or type(bytes) ~= "string" or #bytes < 10 then
+            fail()
+            return
+        end
+    end
+
+    do
+        local co = rawget(env, "coroutine")
+        local gf = rawget(env, "getfenv")
+        if type(co) == "table" and type(gf) == "function"
+                and type(rawget(co, "create")) == "function" then
+            local ok, thread = pcall(rawget(co, "create"), function()
+                return 0
+            end)
+            if ok and thread then
+                local ok2, threadEnv = pcall(gf, thread)
+                local ok3, myEnv = pcall(gf, 0)
+                if ok2 and ok3 and type(threadEnv) == "table" and type(myEnv) == "table" then
+                    if threadEnv ~= myEnv then
+                        fail()
+                        return
+                    end
+                end
+            end
+        end
+    end
+
+    do
+        local gc = rawget(env, "game")
+        if type(gc) == "table" and type(rawget(gc, "FindService")) == "function" then
+            local suspicious = {"__ExploitService", "__REPLACE_ME__", "ExploitService", "ScriptDumper"}
+            for i = 1, #suspicious do
+                local ok, service = pcall(rawget(gc, "FindService"), gc, suspicious[i])
+                if ok and service ~= nil then
+                    fail()
+                    return
+                end
+            end
+        end
+    end
+
+    if type(debugLib) == "table" then
+        local info = rawget(debugLib, "info")
+        local gi = rawget(debugLib, "getinfo")
+        local freshRawget = rawget(env, "rawget")
+        local freshRawset = rawget(env, "rawset")
+        if type(freshRawget) == "function" then
+            local source = nil
+            if type(info) == "function" then
+                local ok, s = pcall(info, freshRawget, "s")
+                if ok then
+                    source = s
+                end
+            end
+            if source == nil and type(gi) == "function" then
+                local ok, data = pcall(gi, freshRawget)
+                if ok and type(data) == "table" then
+                    source = data.source
+                end
+            end
+            if source ~= nil and source ~= "[C]" and source ~= "C" then
+                fail()
+                return
+            end
+        end
+        if type(freshRawset) == "function" then
+            local source = nil
+            if type(info) == "function" then
+                local ok, s = pcall(info, freshRawset, "s")
+                if ok then
+                    source = s
+                end
+            end
+            if source == nil and type(gi) == "function" then
+                local ok, data = pcall(gi, freshRawset)
+                if ok and type(data) == "table" then
+                    source = data.source
+                end
+            end
+            if source ~= nil and source ~= "[C]" and source ~= "C" then
+                fail()
+                return
+            end
+        end
+    end
+
+    do
+        local mt = getmetatable(env)
+        if type(mt) == "table" then
+            local idx = rawget(mt, "__index")
+            if type(idx) == "function" or type(idx) == "table" then
+                fail()
+                return
+            end
+        end
+    end
+
+    if type(debugLib) == "table" then
+        local debugGetfenv = rawget(debugLib, "getfenv")
+        local gf = rawget(env, "getfenv")
+        if type(debugGetfenv) == "function" and type(gf) == "function" then
+            local probe = function()
+                return 0
+            end
+            local ok1, e1 = pcall(gf, probe)
+            local ok2, e2 = pcall(debugGetfenv, probe)
+            if ok1 and ok2 and type(e1) == "table" and type(e2) == "table" and e1 ~= e2 then
+                fail()
+                return
+            end
+            local ok3, e3 = pcall(gf, probe)
+            if ok1 and ok3 and type(e1) == "table" and type(e3) == "table" and e1 ~= e3 then
+                fail()
+                return
+            end
+        end
+    end
+
+    do
+        local getrawmetatable = rawget(env, "getrawmetatable")
+        local gc = rawget(env, "game")
+        if type(getrawmetatable) == "function" and gc ~= nil then
+            local ok, mt = pcall(getrawmetatable, gc)
+            if ok and type(mt) == "table" then
+                local nc = rawget(mt, "__namecall")
+                if type(nc) == "function" then
+                    local isc = rawget(env, "iscclosure")
+                    if type(isc) == "function" then
+                        local ok2, isC = pcall(isc, nc)
+                        if ok2 and isC == false then
+                            fail()
+                            return
+                        end
+                    elseif type(dump) == "function" and pcall(dump, nc) then
+                        fail()
+                        return
+                    end
+                end
+            end
+        end
+    end
+
+    if type(genv) == "function" then
+        local ok, g = pcall(genv)
+        if ok and type(g) == "table" then
+            local key = "__RAND_GENVPROBE__"
+            pcall(rawset, g, key, 1)
+            local via = g[key]
+            if via ~= 1 then
+                fail()
+                return
+            end
+            pcall(rawset, g, key, nil)
+        end
+    end
+
+    do
+        if type(debugLib) == "table" then
+            local tb = rawget(debugLib, "traceback")
+            if type(tb) == "function" then
+                local ok, trace = pcall(tb, "", 1)
+                if ok and type(trace) == "string" then
+                    local _, count = find(trace, "\n", 1, true)
+                    local n = 0
+                    for _ in trace:gmatch("\n") do
+                        n = n + 1
+                    end
+                    if n > 15 then
+                        fail()
+                        return
+                    end
+                end
+            end
+        end
+    end
+
+    do
+        local co = rawget(env, "coroutine")
+        if type(co) == "table" then
+            local create = rawget(co, "create")
+            local isc = rawget(env, "iscclosure")
+            if type(create) == "function" and type(isc) == "function" then
+                local ok, isC = pcall(isc, create)
+                if ok and isC == false then
+                    fail()
+                    return
+                end
+            elseif type(create) == "function" and type(dump) == "function" then
+                local okDump, bytesDump = pcall(dump, create)
+                if okDump and type(bytesDump) == "string" and #bytesDump > 0 then
+                    fail()
+                    return
+                end
+            end
+        end
+    end
+
+    do
+        local known = {"__PID", "__ENT", "__PLAST", "__PF", "__PA", "__PK", "__SKIPP", "__SPIN", "__venv", "__LASTRET"}
+        local found = false
+        for i = 1, #known do
+            if rawget(env, known[i]) ~= nil then
+                found = true
+            end
+        end
+        if found then
+            fail()
+            return
+        end
+    end
+
+    if rawget(_G, "rawget") ~= rawget or rawget(_G, "rawset") ~= rawset or rawget(_G, "type") ~= type then
+        fail()
+        return
+    end
+end
+
+if type(_G.typeof) ~= "function" or type(_G.game) ~= "table" then
+    error(ENV_ERROR, 0)
+    tamperAcc = tamperAcc + 1
+end
+
+local object = nil
+if type(_G.Instance) == "table" and type(_G.Instance.new) == "function" then
+    local ok, inst = pcall(_G.Instance.new, "Folder")
+    if ok and inst ~= nil then
+        object = inst
+        if type(_G.typeof) == "function" then
+            local okType, className = pcall(_G.typeof, inst)
+            if okType and className ~= nil and className ~= "Instance" then
+                error(ENV_ERROR, 0)
+                tamperAcc = tamperAcc + 1
+            end
+        end
+        if type(object.AddTag) == "function" and type(object.HasTag) == "function" then
+            local okAdd = pcall(function()
+                object:AddTag("hny_v1084")
+            end)
+            if okAdd then
+                local okHas, has = pcall(function()
+                    return object:HasTag("hny_v1084")
+                end)
+                if not okHas or not has then
+                    error(ENV_ERROR, 0)
+                    tamperAcc = tamperAcc + 1
+                end
+                pcall(function()
+                    object:RemoveTag("hny_v1084")
+                end)
+                local okGone, stillHas = pcall(function()
+                    return object:HasTag("hny_v1084")
+                end)
+                if okGone and stillHas then
+                    error(ENV_ERROR, 0)
+                    tamperAcc = tamperAcc + 1
+                end
+            end
+        end
+        if type(object.IsThreadParent) == "function" then
+            local okThread, value = pcall(function()
+                return object:IsThreadParent()
+            end)
+            if okThread and value ~= nil and type(value) ~= "boolean" then
+                error(ENV_ERROR, 0)
+                tamperAcc = tamperAcc + 1
+            end
+        end
+        pcall(function()
+            object:Destroy()
+        end)
+    end
+end
+
+if type(_G.game) == "table" and type(_G.game.GetService) == "function" then
+    local ok, players = pcall(function()
+        return _G.game:GetService("Players")
+    end)
+    if ok and type(players) == "table" and players.LocalPlayer then
+        local player = players.LocalPlayer
+        if type(player.GetJoinData) == "function" then
+            local okJoin, joinData = pcall(function()
+                return player:GetJoinData()
+            end)
+            if okJoin and joinData ~= nil and type(joinData) ~= "table" then
+                error(ENV_ERROR, 0)
+                tamperAcc = tamperAcc + 1
+            end
+        end
+    end
+end
+
+do
+    local ok = pcall(function()
+        if type(type) ~= "function" then
+            return false
+        end
+        if type(pcall) ~= "function" then
+            return false
+        end
+        if type(error) ~= "function" then
+            return false
+        end
+        if type(rawget) ~= "function" then
+            return false
+        end
+        if type(setmetatable) ~= "function" then
+            return false
+        end
+        if type(select) ~= "function" then
+            return false
+        end
+        if type(tonumber) ~= "function" then
+            return false
+        end
+        if type(floor) ~= "function" then
+            return false
+        end
+        local key1 = {}
+        local key2 = {}
+        local proxy = setmetatable({[key1] = key2}, {__index = function()
+            return key1
+        end})
+        if not rawequal(key1, key1) then
+            return false
+        end
+        if rawequal(key1, key2) then
+            return false
+        end
+        if rawget(proxy, key1) ~= key2 then
+            return false
+        end
+        if rawget(proxy, 1) ~= nil then
+            return false
+        end
+        if proxy[1] ~= key1 then
+            return false
+        end
+        if type(getmetatable(proxy)) ~= "table" then
+            return false
+        end
+        if tonumber(" -23 ") ~= -23 then
+            return false
+        end
+        if tonumber("hny_bad") ~= nil then
+            return false
+        end
+        if floor(-1.25) ~= -2 then
+            return false
+        end
+        if select("#", nil, false, nil) ~= 3 then
+            return false
+        end
+        local ok1, first, third = pcall(function()
+            return key1, nil
+        end)
+        if not ok1 then
+            return false
+        end
+        if not rawequal(first, key1) then
+            return false
+        end
+        if third ~= nil then
+            return false
+        end
+        local ok2, second = pcall(function()
+            error(key1, 0)
+        end)
+        if ok2 then
+            return false
+        end
+        if not rawequal(second, key1) then
+            return false
+        end
+        return true
+    end)
+    if not ok then
+        abort()
+    end
+end
+
+do
+    local debugLib = _G.debug
+    if type(debugLib) == "table" then
+        local info = debugLib.info
+        local getinfo = debugLib.getinfo
+        local probe = {_G.type, _G.pcall, _G.error, _G.tostring, _G.tonumber,
+                       _G.rawequal, _G.rawget, _G.getmetatable, _G.select,
+                       _G.math and _G.math.floor}
+        if type(info) == "function" then
+            for i = 1, #probe do
+                local fn = probe[i]
+                if type(fn) == "function" then
+                    local ok, source = pcall(info, fn, "s")
+                    if not ok or source ~= "[C]" then
+                        abort()
+                    end
+                end
+            end
+        elseif type(getinfo) == "function" then
+            for i = 1, #probe do
+                local fn = probe[i]
+                if type(fn) == "function" then
+                    local ok, data = pcall(getinfo, fn, "S")
+                    if not ok or type(data) ~= "table" or data.what ~= "C" then
+                        abort()
+                    end
+                end
+            end
+        end
+    end
+end
+
+do
+    local gc = _G.game
+    if type(gc) == "table" and type(gc.GetService) == "function" then
+        if _G._VERSION ~= "Luau" then
+            abort()
+        end
+        local ok = pcall(function()
+            local textService = gc:GetService("TextService")
+            local font = _G.Enum and _G.Enum.Font and _G.Enum.Font.TitilliumWeb
+            if textService == nil or font == nil then
+                return true
+            end
+            if type(textService.GetTextSize) ~= "function" then
+                return false
+            end
+            if _G.Vector2 == nil or type(_G.Vector2.new) ~= "function" then
+                return true
+            end
+            local size = textService:GetTextSize("HNY TextService probe", 34, font, _G.Vector2.new(19, 1067))
+            if size == nil then
+                return false
+            end
+            if type(size) ~= "userdata" and type(size) ~= "table" then
+                return false
+            end
+            local width = size.X
+            if type(width) ~= "number" or width < 20 or width > 30 then
+                return false
+            end
+            return true
+        end)
+        if not ok then
+            abort()
+        end
+    end
+end
+
+do
+    local jitValue = _G["j" .. "it"]
+    if jitValue ~= nil then
+        if type(jitValue) == "table" or type(jitValue) == "function" then
+            abort()
+        end
+    end
+end
+
+do
+    local dump = type(_G.string) == "table" and _G.string.dump
+    if type(dump) == "function" then
+        local probe = function()
+            return 1337
+        end
+        local ok, bytecode = pcall(dump, probe)
+        if not ok or type(bytecode) ~= "string" or #bytecode > 1000 then
+            abort()
+        end
+    end
+end
+
+do
+    local loader = (type(_G.loadstring) == "function" and _G.loadstring)
+            or (type(_G.load) == "function" and _G.load)
+    if loader then
+        local dump = type(_G.string) == "table" and _G.string.dump
+        if dump then
+            local ok, bytecode = pcall(dump, loader)
+            if not ok or type(bytecode) ~= "string" or #bytecode > 2000 then
+                abort()
+            end
+        end
+        local gf = _G.getfenv or function()
+            return _G
+        end
+        if gf(loader) ~= gf(1) then
+            abort()
+        end
+        if type(dump) == "function" then
+            local ok, bytecode = pcall(dump, loader)
+            if not ok or type(bytecode) ~= "string" or #bytecode < 100 or #bytecode > 2000 then
+                abort()
+            end
+        end
+    end
+end
+
+do
+    local debugLib = _G.debug
+    if type(debugLib) == "table" and type(debugLib.getinfo) == "function" then
+        local ok, info = pcall(debugLib.getinfo, 1, "f")
+        if not ok or type(info) ~= "table" or info.func == nil then
+            abort()
+        end
+    end
+end
+
+do
+    local marker = _G[MARKER]
+    local stamp = _G[MARKER .. "_ts"]
+    local now = 0
+    if _G.os and _G.os.clock then
+        now = _G.os.clock()
+    end
+    if not stamp or type(stamp) ~= "number" or (now > 0 and now - stamp > 30) then
+        _G[MARKER] = nil
+    end
+    if marker ~= MARKER_VALUE then
+        abort()
+    end
+end
+
+_G["__HNY_TAMPER__"] = tamperAcc
+_G["__HNY_TAMPER__"] = tamperAcc
+_G["__HNY_TAMPER__"] = tamperAcc

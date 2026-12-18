@@ -1,0 +1,2142 @@
+local v2 = (function()
+        local v18, v19, v20, v21, v22, v23, v24, v25, v26, v27, v28, v29, v30, v33, v34, v35
+        local v3 = {}
+        local v4 = v3
+        v4["__index"] = v3
+        local v7 = table.unpack
+        local v6 = table.pack
+        local v8 = math.abs
+        local v9
+        v9 = function(p1, p2)
+        local v3 = type(p1)
+        local _s1 = v3 ~= "table"
+        if v3 ~= "table" then
+            _s1 = "userdata" ~= v3
+        end
+        if _s1 then
+            return false
+        elseif p2 == nil then
+            return true
+        else
+            local v4 = typeof
+            if type(v4) ~= "function" then
+                return true
+            else
+                local _r2, _r3 = pcall(v4, p1)
+                local v5 = _r2
+                local _s4 = not v5
+                if not not v5 then
+                    _s4 = _r3 == p2
+                end
+                return _s4
+            end
+        end
+end
+        local v10
+        v10 = function(p1, ...)
+        local v2 = v6(pcall(p1, ...))
+        return v2[1], v7(v2, 2, v2.n)
+end
+        local v11
+        v11 = function(p1, ...)
+        local v2 = v6(pcall(p1, ...))
+        if not v2[1] then
+            return nil
+        else
+            return v2[2]
+        end
+end
+        local v13 = {{id = 1047360410, f = function(p1)
+        return p1.foo
+end, want = "foo!"}, {id = 1982933914, f = function(p1)
+        return tostring(p1)
+end, want = "tlzcm"}, {id = 1744480508, f = function(p1)
+        return p1 .. "x"
+end, want = "cat"}, {id = 1483144316, f = function(p1)
+        return getmetatable(p1)
+end, want = "locked"}, {id = 1552647960, f = function(p1)
+        return type(p1)
+end, want = "table"}, {id = 114222998, f = function(p1)
+        local v2 = next(p1)
+        return type(v2)
+end, want = "nil"}, {id = 1854911139, f = function(p1)
+        p1["bar"] = 7
+        return p1.bar
+end, want = 7}}
+        local v14 = {{id = 624601386, f = function(p1)
+        return #p1
+end, want = 7}, {id = 1477355193, f = function(p1)
+        return p1(5)
+end, want = 5}, {id = 1656828465, f = function(p1)
+        local v2 = getmetatable(p1)
+        local _s1 = v2
+        if v2 then
+            _s1 = v2.__iter
+        end
+        local v3 = _s1
+        if "function" ~= type(v3) then
+            return -1
+        else
+            local _r2, _r3, _r4 = v3(p1)
+            local v6 = _r4
+            local v4 = _r2
+            local v7 = 0
+            if type(v4) == "function" then
+                local v8 = v4(_r3, v6)
+                if nil ~= v8 then
+                    v6 = v8
+                    v7 = v7 + 1
+                end
+            end
+            return v7
+        end
+end, want = 2}, {id = 943379045, f = function(p1)
+        return tostring(p1)
+end, want = "b"}}
+        local v15 = {{id = 1068427694, f = function()
+        return 10
+end, want = 10}, {id = 290641828, f = function()
+        return 2
+end, want = 2}, {id = 248915869, f = function()
+        return 4294967295
+end, want = 4294967295.0}, {id = 627677027, f = function()
+        return bit32.rrotate(4294967301.0, 1)
+end, want = 2147483650.0}, {id = 1874075547, f = function()
+        return 4294967295
+end, want = 4294967295.0}, {id = 987048979, f = function()
+        return 4294967295
+end, want = 4294967295.0}, {id = 1321592961, f = function()
+        return 4294967290
+end, want = 4294967290.0}, {id = 1053089746, f = function()
+        return tonumber("4294967295")
+end, want = 4294967295.0}}
+        local v16
+        v16 = function(p1)
+        return type(p1) == "buffer"
+end
+        local v17
+        v17 = function(p1, p2)
+        if type(buffer) ~= "table" then
+            local v4 = #p2 + 1
+            p2[v4] = "buffer"
+            return
+        else
+            local v5 = v11(buffer.create, 8)
+            if not v16(v5) then
+                local v7 = #p2 + 1
+                p2[v7] = 1718117397
+                return
+            else
+                if 8 ~= v11(buffer.len, v5) then
+                    local v9 = 1 + #p2
+                    p2[v9] = 770726651
+                end
+                v10(buffer.writeu8, v5, 0, 7)
+                if 7 ~= v11(buffer.readu8, v5, 0) then
+                    local lv11 = #p2 + 1
+                    p2[lv11] = 739101326
+                end
+                v10(buffer.writeu8, v5, 0, 0)
+                v10(buffer.writeu8, v5, 1, 0)
+                v10(buffer.writeu8, v5, 2, 128)
+                v10(buffer.writeu8, v5, 3, 63)
+                if v11(buffer.readf32, v5, 0) ~= 1 then
+                    local v13 = #p2 + 1
+                    p2[v13] = 41796821
+                    _r1 = false
+                end
+                local v14 = v11(buffer.create, 8)
+                if v16(v14) then
+                    v10(buffer.writef64, v14, 0, 2.5)
+                    if v11(buffer.readf64, v14, 0) ~= 2.5 then
+                        local v15 = p2
+                        local lv16 = 1 + #p2
+                        v15[lv16] = 1200742867
+                        _r2 = v15
+                        _r3 = lv16
+                    end
+                end
+                local v17 = v11(buffer.create, 8)
+                if v16(v17) then
+                    v10(buffer.writeu8, v5, 0, 7)
+                    v10(buffer.writeu8, v5, 1, 9)
+                    if not v10(buffer.copy, v17, 0, v5, 0, 2) then
+                        local v19 = #p2 + 1
+                        p2[v19] = 977854273
+                    else
+                        local _t4 = v11(buffer.readu8, v17, 0) ~= 7
+                        local _r12 = _t4
+                        if not _t4 then
+                            local _t5 = 9 ~= v11(buffer.readu8, v17, 1)
+                            local _r7 = _t5
+                            local _r8 = _t5
+                            local _r9 = true
+                            local _r10 = 1
+                            local _r11 = 0
+                            if not _t5 then
+                                local _t6 = v11(buffer.readu8, v17, 2) ~= 0
+                                _r7 = _t6
+                                _r8 = _t6
+                                _r9 = 0
+                                _r10 = true
+                                _r11 = 2
+                            end
+                            _r12 = _r7
+                            _r13 = _r7
+                            _r14 = _r8
+                            _r15 = _r9
+                            _r16 = _r10
+                            _r17 = _r11
+                        end
+                        if _r12 then
+                            local v21 = 1 + #p2
+                            p2[v21] = 356681251
+                        end
+                    end
+                    _r18 = v5
+                    _r19 = 0
+                    _r20 = 2
+                end
+                local v22 = v11(buffer.fromstring, "hdnuj")
+                if not v16(v22) then
+                    local v24 = #p2 + 1
+                    p2[v24] = 506288317
+                else
+                    if v11(buffer.len, v22) ~= 5 then
+                        local v26 = #p2 + 1
+                        p2[v26] = 45544625
+                    end
+                    if v11(buffer.readstring, v22, 0, 5) ~= "hdnuj" then
+                        local v28 = #p2 + 1
+                        p2[v28] = 1488424887
+                    end
+                    if v11(buffer.tostring, v22) ~= "hdnuj" then
+                        local v30 = 1 + #p2
+                        p2[v30] = 1345427300
+                    end
+                end
+                return
+            end
+        end
+end
+        v18 = function(p1, p2)
+        local _r1, _r2 = v10(function()
+        return task
+end)
+        local v4 = _r2
+        local v3 = _r1
+        local _r4 = not v3
+        if not not v3 then
+            local _t3 = "table" ~= type(v4)
+            _r4 = _t3
+            _r5 = _t3
+            _r6 = type(v4)
+        end
+        if _r4 then
+            local v6 = 1 + #p2
+            p2[v6] = "task"
+            return
+        elseif "function" ~= type(v4.defer) then
+            local v8 = #p2 + 1
+            p2[v8] = "task.defer"
+            return
+        elseif type(v4.wait) ~= "function" then
+            local lv10 = #p2 + 1
+            p2[lv10] = "task.wait"
+            return
+        else
+            return
+        end
+end
+        v19 = function(p1, p2)
+        local v4
+        local v3 = {foo = "foo!"}
+        v4 = setmetatable({}, {__index = function(p1, p2)
+        local lv3 = v3[p2]
+        if lv3 ~= nil then
+            return lv3
+        else
+            return p2 .. "!"
+        end
+end, __newindex = function(p1, p2, p3)
+        v3[p2] = p3
+        return
+end, __concat = function()
+        return "cat"
+end, __tostring = function()
+        return "tlzcm"
+end, __metatable = "locked"})
+        for v8, v9 in ipairs(v13) do
+            local _r1, _r2 = v10(v9.f, v4)
+            if not _r1 or _r2 ~= v9.want then
+                local lv13 = 1 + #p2
+                p2[lv13] = v9.id
+            end
+        end
+        local lv14 = setmetatable({}, {__len = function()
+        return 7
+end, __call = function(p1, p2)
+        return p2
+end, __iter = function()
+        return next, {1, 2}, nil
+end, __tostring = function()
+        return "b"
+end, __index = function()
+        return nil
+end, __newindex = function()
+        return
+end})
+        for v18, v19 in ipairs(v14) do
+            local _r3, _r4 = v10(v19.f, lv14)
+            if not _r3 or _r4 ~= v19.want then
+                local v23 = 1 + #p2
+                p2[v23] = v19.id
+            end
+        end
+        if not v10(function()
+        local v1 = setmetatable({}, {})
+        setmetatable(v1, nil)
+        return v1
+end) then
+            local v25 = 1 + #p2
+            p2[v25] = 125523448
+        end
+        local _r5, _r6 = v10(pcall, function()
+        error("x")
+        return
+end)
+        if not _r5 or false ~= _r6 then
+            local v29 = #p2 + 1
+            p2[v29] = 883451708
+        end
+        return
+end
+        v20 = function(p1, p2)
+        if type(bit32) ~= "table" then
+            local v4 = #p2 + 1
+            p2[v4] = "bit32"
+            return
+        else
+            for v8, v9 in ipairs(v15) do
+                local _r1, _r2 = v10(v9.f)
+                if not _r1 or _r2 ~= v9.want then
+                    local v13 = #p2 + 1
+                    p2[v13] = v9.id
+                end
+            end
+            return
+        end
+end
+        v21 = function(p1, p2)
+        local v5, v6
+        local _r1, _r2 = v10(function()
+        return bit32
+end)
+        local v4 = _r2
+        local v3 = _r1
+        local _r4 = v3
+        local _r5 = nil
+        if v3 then
+            local _t3 = type(v4) == "table"
+            _r4 = _t3
+            _r5 = type(v4)
+        end
+        local _r20 = _r5
+        if _r4 then
+            local _r6, _r7 = v10(function()
+        return v4.countrz
+end)
+            v6 = _r7
+            v5 = _r6
+            local _r9 = v5
+            local _r11 = _r5
+            if v5 then
+                local _t8 = "function" == type(v6)
+                _r9 = _t8
+                _r10 = _t8
+                _r11 = "function"
+            end
+            local _r19 = _r11
+            if _r9 then
+                local _r12, _r13 = v10(v6, 8)
+                local v8 = _r13
+                local v7 = _r12
+                local _r14 = not v7 or 3 ~= v8
+                local _r15 = 3 ~= v8
+                local _r16 = v8
+                if not v7 or 3 ~= v8 then
+                    local v9 = p2
+                    local lv10 = 1 + #p2
+                    v9[lv10] = 339729915
+                    _r14 = 339729915
+                    _r15 = v9
+                    _r16 = lv10
+                end
+                _r17 = _r14
+                _r18 = _r15
+                _r19 = _r16
+            end
+            _r20 = _r19
+        end
+        local _r21, _r22 = v10(function()
+        return utf8
+end)
+        local v12 = _r22
+        local v11 = _r21
+        local _r24 = v11
+        local _r26 = _r20
+        if v11 then
+            local _t23 = "table" == type(v12)
+            _r24 = _t23
+            _r25 = _t23
+            _r26 = "table"
+        end
+        if _r24 then
+            local _r27, _r28 = v10(function()
+        return v12.len
+end)
+            local v14 = _r28
+            local v13 = _r27
+            local _r30 = v13
+            local _r32 = _r26
+            if v13 then
+                local _t29 = "function" == type(v14)
+                _r30 = _t29
+                _r31 = _t29
+                _r32 = "function"
+            end
+            local _r40 = _r32
+            if _r30 then
+                local _r33, _r34 = v10(v14, "hello")
+                local v16 = _r34
+                local v15 = _r33
+                local _r35 = not v15 or v16 ~= 5
+                local _r36 = v16 ~= 5
+                local _r37 = 5
+                if not v15 or v16 ~= 5 then
+                    local v17 = p2
+                    local v18 = 1 + #p2
+                    v17[v18] = 515461079
+                    _r35 = 515461079
+                    _r36 = v17
+                    _r37 = v18
+                end
+                _r38 = _r35
+                _r39 = _r36
+                _r40 = _r37
+            end
+            _r41 = _r40
+        end
+        local _r42, _r43 = v10(function()
+        return task
+end)
+        local v20 = _r43
+        local v19 = _r42
+        local _r45 = v19
+        if v19 then
+            local _t44 = "table" == type(v20)
+            _r45 = _t44
+            _r46 = _t44
+            _r47 = "table"
+            _r48 = true
+        end
+        if _r45 then
+            local _r49, _r50 = v10(function()
+        for v4, v5 in ipairs({"spawn", "delay", "cancel"}) do
+            local v6 = v20[v5]
+            local _s1 = v6 ~= nil
+            if v6 ~= nil then
+                _s1 = type(v6) ~= "function"
+            end
+            if _s1 then
+                return false
+            end
+        end
+        return true
+end)
+            if _r49 and not _r50 then
+                local v23 = p2
+                local v24 = #p2 + 1
+                v23[v24] = 270949272
+                _r51 = 270949272
+                _r52 = v23
+                _r53 = v24
+            end
+        end
+        return
+end
+        v22 = function(p1, p2)
+        local v3 = function(p1, lp2, p3)
+        local _r1, _r2 = v10(function()
+        local _r1 = lp2
+        if lp2 then
+            _r1 = lp2.new
+        end
+        return _r1
+end)
+        local v5 = _r2
+        local v4 = _r1
+        local _r4 = v4
+        if v4 then
+            local _t3 = type(v5) == "function"
+            _r4 = _t3
+            _r5 = _t3
+            _r6 = type(v5)
+        end
+        if _r4 then
+            local _r7, _r8 = v10(function()
+        return p3(v5)
+end)
+            if not _r7 or not _r8 then
+                local v8 = p2
+                local v9 = #p2 + 1
+                v8[v9] = 2131940458 .. p1
+                _r9 = 2131940458 .. p1
+                _r10 = v8
+                _r11 = v9
+            end
+        end
+        return
+end
+        v3("vector3", Vector3, function(p1)
+        local v2 = p1(1, 2, 3)
+        local _r2 = 1 == v2.X
+        if 1 == v2.X then
+            local _r1 = 2 == v2.Y
+            if 2 == v2.Y then
+                _r1 = 3 == v2.Z
+            end
+            _r2 = _r1
+        end
+        return _r2
+end)
+        v3("vector2", Vector2, function(p1)
+        local v2 = p1(2, 4)
+        local _r1 = 2 == v2.X
+        if 2 == v2.X then
+            _r1 = v2.Y == 4
+        end
+        return _r1
+end)
+        v3("udim", UDim, function(p1)
+        local v2 = p1(0.5, 10)
+        local _r1 = v2.Scale == 0.5
+        if v2.Scale == 0.5 then
+            _r1 = 10 == v2.Offset
+        end
+        return _r1
+end)
+        v3("udim2", UDim2, function(p1)
+        local v2 = p1(0.5, 10, 0.25, 20)
+        local _r1 = 10 == v2.X.Offset
+        if 10 == v2.X.Offset then
+            _r1 = 0.25 == v2.Y.Scale
+        end
+        return _r1
+end)
+        return
+end
+        v23 = function(p1, p2)
+        local _r1, _r2, _r3, _r4, _r5 = v10(function()
+        local v1 = Enum.MouseBehavior
+        return v1, v1.Default, v1.FromName, v1.FromValue
+end)
+        local v7 = _r5
+        local v6 = _r4
+        local v5 = _r3
+        local v4 = _r2
+        local v3 = _r1
+        local _r6 = not v3
+        if not not v3 then
+            _r6 = nil == v5
+            _r7 = nil
+        end
+        if _r6 then
+            return
+        else
+            local v8
+            v8 = function(p1, p2)
+        if "function" ~= type(p1) then
+            return true
+        else
+            local _r1, _r2 = v10(p1, v4, p2)
+            local v3 = _r1
+            local _s3 = v3
+            if v3 then
+                _s3 = _r2 == v5
+            end
+            return _s3
+        end
+end
+            local _r8, _r9 = v10(function()
+        local _t1 = v8(v6, v5.Name)
+        local _r3 = _t1
+        if _t1 then
+            local _t2 = v8(v7, v5.Value)
+            _r3 = _t2
+        end
+        return _r3
+end)
+            if not _r8 or not _r9 then
+                local v12 = 1 + #p2
+                p2[v12] = 1154309211
+            end
+            return
+        end
+end
+        v24 = function(p1, p2)
+        local _r1, _r2, _r3, _r4 = v10(function()
+        local v1 = ("GetService")(nil, "RunService")
+        return v1, v1.IsClient, v1.IsServer
+end)
+        local v6 = _r4
+        local v5 = _r3
+        local v4 = _r2
+        local v3 = _r1
+        local _r10 = not v3
+        local _r13 = _r4
+        if not not v3 then
+            local _t5 = type(v5) ~= "function"
+            local _r7 = _t5
+            local _r8 = _t5
+            local _r9 = _r4
+            if not _t5 then
+                local _t6 = "function" ~= type(v6)
+                _r7 = _t6
+                _r8 = _t6
+                _r9 = type(v6)
+            end
+            _r10 = _r7
+            _r11 = _r7
+            _r12 = _r8
+            _r13 = _r9
+        end
+        if _r10 then
+            return
+        else
+            local _r14, _r15 = v10(v5, v4)
+            local v7 = _r14
+            local _r16, _r17 = v10(v6, v4)
+            local v9 = _r16
+            local _r27 = not v7
+            if not not v7 then
+                local _r23 = not v9
+                local _r24 = not v9
+                local _r25 = _r13
+                local _r26 = nil
+                if not not v9 then
+                    local _t18 = "boolean" ~= type(_r15)
+                    local _r20 = _t18
+                    local _r21 = _t18
+                    local _r22 = nil
+                    if not _t18 then
+                        local _t19 = type(_r17) ~= "boolean"
+                        _r20 = _t19
+                        _r21 = _t19
+                        _r22 = "boolean"
+                    end
+                    _r23 = _r20
+                    _r24 = _r20
+                    _r25 = _r21
+                    _r26 = _r22
+                end
+                _r27 = _r23
+                _r28 = _r23
+                _r29 = _r24
+                _r30 = _r25
+                _r31 = _r26
+            end
+            if _r27 then
+                local v12 = #p2 + 1
+                p2[v12] = 796446735
+            end
+            return
+        end
+end
+        v25 = function(p1, p2)
+        local _r1, _r2 = v10(function()
+        local _r1 = Instance
+        if Instance then
+            _r1 = Instance.new
+        end
+        return _r1
+end)
+        local v4 = _r2
+        local v3 = _r1
+        local _r4 = not v3
+        if not not v3 then
+            local _t3 = type(v4) ~= "function"
+            _r4 = _t3
+            _r5 = _t3
+            _r6 = true
+        end
+        if _r4 then
+            return
+        else
+            local v8 = nil
+            local v7 = nil
+            local v6 = nil
+            local v5 = nil
+            local _r7, _r8 = v10(function()
+        v5 = v4("Folder")
+        v6 = v4("Folder")
+        v6["Name"] = "NrxProbeChild"
+        v6["Parent"] = v5
+        local _s3 = v6.Parent ~= v5
+        if v6.Parent == v5 then
+            local _t1 = v6 ~= v5:FindFirstChild("NrxProbeChild")
+            local _s2 = _t1
+            if not _t1 then
+                _s2 = not v6:IsA("Folder")
+            end
+            _s3 = _s2
+        end
+        if _s3 then
+            return false
+        else
+            v7 = v6:Clone()
+            local _s5 = v7 == nil
+            if v7 ~= nil then
+                local _s4 = v7.Name ~= v6.Name
+                if v7.Name == v6.Name then
+                    _s4 = nil ~= v7.Parent
+                end
+                _s5 = _s4
+            end
+            if _s5 then
+                return false
+            else
+                v8 = v5.ChildAdded:Connect(function()
+        return
+end)
+                if v8.Connected ~= true then
+                    return false
+                else
+                    v8:Disconnect()
+                    return false == v8.Connected
+                end
+            end
+        end
+end)
+            if nil ~= v8 then
+                v10(function()
+        ("Disconnect")(nil)
+        return
+end)
+            end
+            if v7 ~= nil then
+                v10(function()
+        ("Destroy")(nil)
+        return
+end)
+                _r9 = false
+            end
+            if v6 ~= nil then
+                v10(function()
+        ("Destroy")(nil)
+        return
+end)
+                _r10 = nil
+            end
+            if nil ~= v5 then
+                v10(function()
+        ("Destroy")(nil)
+        return
+end)
+            end
+            if not _r7 or not _r8 then
+                local v12 = #p2 + 1
+                p2[v12] = 1960240331
+            end
+            return
+        end
+end
+        v26 = function(p1, p2)
+        local _r1, _r2, _r3 = v10(function()
+        local _r1 = Ray
+        if Ray then
+            _r1 = Ray.new
+        end
+        local _r2 = Vector3
+        if Vector3 then
+            _r2 = Vector3.new
+        end
+        return _r1, _r2
+end)
+        local v5 = _r3
+        local v4 = _r2
+        local v3 = _r1
+        local _r9 = not v3
+        if not not v3 then
+            local _t4 = "function" ~= type(v4)
+            local _r6 = _t4
+            local _r7 = _t4
+            local _r8 = false
+            if not _t4 then
+                local _t5 = "function" ~= type(v5)
+                _r6 = _t5
+                _r7 = _t5
+                _r8 = type(v5)
+            end
+            _r9 = _r6
+            _r10 = _r6
+            _r11 = _r7
+            _r12 = _r8
+        end
+        if _r9 then
+            return
+        else
+            local _r13, _r14, _r15 = v10(function()
+        local _t1 = v5(1, 2, 3)
+        local _t2 = v4(_t1, v5(1, 0, 0))
+        return _t2, v5(4, 6, 3)
+end)
+            local lv8 = _r15
+            local v7 = _r14
+            if not _r13 or nil == v7 then
+                return
+            else
+                local _r16, _r17, _r18 = v10(function()
+        return v7.ClosestPoint, v7.Distance
+end)
+                local v11 = _r18
+                local lv10 = _r17
+                local v9 = _r16
+                local _r24 = not v9
+                if not not v9 then
+                    local _t19 = "function" ~= type(lv10)
+                    local _r21 = _t19
+                    local _r22 = _t19
+                    local _r23 = true
+                    if not _t19 then
+                        local _t20 = type(v11) ~= "function"
+                        _r21 = _t20
+                        _r22 = _t20
+                        _r23 = "function"
+                    end
+                    _r24 = _r21
+                    _r25 = _r21
+                    _r26 = _r22
+                    _r27 = _r23
+                end
+                if _r24 then
+                    return
+                else
+                    local _r28, _r29 = v10(function()
+        local v1 = lv10(v7, lv8)
+        local v2 = v11(v7, lv8)
+        local _t1 = "number" == type(v2)
+        local _s14 = _t1
+        if _t1 then
+            local _t2 = v8(v2 - 4) < 0.001
+            local _s13 = _t2
+            if _t2 then
+                local _t3 = type(v1.X) == "number"
+                local _s12 = _t3
+                if _t3 then
+                    local _t4 = type(v1.Y) == "number"
+                    local _s11 = _t4
+                    if _t4 then
+                        local _t5 = "number" == type(v1.Z)
+                        local _s10 = _t5
+                        if _t5 then
+                            local _t6 = v8(v1.X - 4) < 0.001
+                            local _s9 = _t6
+                            if _t6 then
+                                local _t7 = v8(v1.Y - 2) < 0.001
+                                local _s8 = _t7
+                                if _t7 then
+                                    _s8 = v8(v1.Z - 3) < 0.001
+                                end
+                                _s9 = _s8
+                            end
+                            _s10 = _s9
+                        end
+                        _s11 = _s10
+                    end
+                    _s12 = _s11
+                end
+                _s13 = _s12
+            end
+            _s14 = _s13
+        end
+        return _s14
+end)
+                    if not _r28 or not _r29 then
+                        local v15 = #p2 + 1
+                        p2[v15] = 929540213
+                    end
+                    return
+                end
+            end
+        end
+end
+        v27 = function(p1, p2)
+        local _r1, _r2, _r3, _r4, _r5 = v10(function()
+        local v1 = workspace.Terrain
+        local _r1 = Vector3
+        if Vector3 then
+            _r1 = Vector3.new
+        end
+        return v1, _r1, v1.WorldToCell, v1.CellCornerToWorld
+end)
+        local v7 = _r5
+        local v6 = _r4
+        local v5 = _r3
+        local v4 = _r2
+        local v3 = _r1
+        local _r16 = not v3
+        if not not v3 then
+            local _t6 = type(v5) ~= "function"
+            local _r12 = _t6
+            local _r13 = _t6
+            local _r14 = _r4
+            local _r15 = _r5
+            if not _t6 then
+                local _t7 = type(v6) ~= "function"
+                local _r9 = _t7
+                local _r10 = _t7
+                local _r11 = _r5
+                if not _t7 then
+                    local _t8 = type(v7) ~= "function"
+                    _r9 = _t8
+                    _r10 = _t8
+                    _r11 = "function"
+                end
+                _r12 = _r9
+                _r13 = _r9
+                _r14 = _r10
+                _r15 = _r11
+            end
+            _r16 = _r12
+            _r17 = _r12
+            _r18 = _r13
+            _r19 = _r14
+            _r20 = _r15
+        end
+        if _r16 then
+            return
+        else
+            local _r21, _r22, _r23 = v10(function()
+        local _t1 = v6(v4, v5(5, 9, 13))
+        return _t1, v7(v4, 1, 2, 3)
+end)
+            local lv10 = _r23
+            local v9 = _r22
+            if not _r21 then
+                return
+            else
+                local _r24, _r25 = v10(function()
+        local _r5 = 1 == v9.X
+        if 1 == v9.X then
+            local _r4 = 2 == v9.Y
+            if 2 == v9.Y then
+                local _r3 = v9.Z == 3
+                if v9.Z == 3 then
+                    local _r2 = 4 == lv10.X
+                    if 4 == lv10.X then
+                        local _r1 = lv10.Y == 8
+                        if lv10.Y == 8 then
+                            _r1 = 12 == lv10.Z
+                        end
+                        _r2 = _r1
+                    end
+                    _r3 = _r2
+                end
+                _r4 = _r3
+            end
+            _r5 = _r4
+        end
+        return _r5
+end)
+                if not _r24 or not _r25 then
+                    local v14 = #p2 + 1
+                    p2[v14] = 1585523572
+                end
+                return
+            end
+        end
+end
+        v28 = function(p1, p2)
+        local v5, v6
+        local _r1, _r2 = v10(function()
+        local _r1 = debug
+        if debug then
+            _r1 = debug.traceback
+        end
+        return _r1
+end)
+        local v4 = _r2
+        local v3 = _r1
+        local _r4 = v3
+        if v3 then
+            local _t3 = "function" == type(v4)
+            _r4 = _t3
+            _r5 = _t3
+            _r6 = "function"
+        end
+        if _r4 then
+            local _r7, _r8 = v10(function()
+        for lv4, v5 in ipairs({"NrxTraceA", "NrxTraceB"}) do
+            local v6 = v4(v5)
+            local _t1 = type(v6) ~= "string"
+            local _s2 = _t1
+            if not _t1 then
+                _s2 = string.sub(v6, 1, #v5) ~= v5
+            end
+            if _s2 then
+                return false
+            end
+        end
+        return true
+end)
+            v6 = _r8
+            v5 = _r7
+            if not v5 or not v6 then
+                local v7 = p2
+                local v8 = #p2 + 1
+                v7[v8] = 1254449092
+                _r9 = false
+                _r10 = v7
+                _r11 = v8
+            end
+        end
+        return
+end
+        v29 = function(p1, p2)
+        local _t1 = "table" ~= type(string)
+        local _s2 = _t1
+        if not _t1 then
+            _s2 = type(string.format) ~= "function"
+        end
+        if _s2 then
+            local v4 = 1 + #p2
+            p2[v4] = 1354315576
+            return
+        else
+            local _r3, _r4 = v10(string.format, "return '%s'", "hbalk")
+            local v5 = _r3
+            local _s5 = not v5
+            if not not v5 then
+                _s5 = _r4 ~= "return 'hbalk'"
+            end
+            if _s5 then
+                local v8 = #p2 + 1
+                p2[v8] = 340602746
+                return
+            else
+                local _s6 = loadstring
+                if not loadstring then
+                    _s6 = load
+                end
+                local v9 = _s6
+                local _s7 = nil ~= v9
+                if nil ~= v9 then
+                    _s7 = type(v9) ~= "function"
+                end
+                if _s7 then
+                    local v11 = #p2 + 1
+                    p2[v11] = 881211512
+                end
+                return
+            end
+        end
+end
+        v30 = function(p1, p2)
+        local _t1 = "table" ~= type(Random)
+        local _r3 = _t1
+        local _r6 = nil
+        if not _t1 then
+            local _t2 = type(Random.new) ~= "function"
+            _r3 = _t2
+            _r4 = _t2
+            _r5 = true
+            _r6 = "new"
+        end
+        if _r3 then
+            return
+        else
+            local _r7, _r8 = v10(Random.new, 1)
+            local v3 = _r7
+            local _r9, _r10 = v10(Random.new, 1)
+            local v6 = _r10
+            local v5 = _r9
+            local _r21 = not v3
+            local _r24 = _r6
+            local _r25 = nil
+            local _r26 = nil
+            if not not v3 then
+                local _r17 = not v5
+                local _r18 = nil
+                local _r19 = nil
+                local _r20 = nil
+                if not not v5 then
+                    local _t11 = not v9(_r8, "Random")
+                    local _r13 = _t11
+                    local _r14 = _t11
+                    local _r15 = "Random"
+                    local _r16 = nil
+                    if not _t11 then
+                        local _t12 = not v9(v6, "Random")
+                        _r13 = _t12
+                        _r14 = _t12
+                        _r15 = v6
+                        _r16 = "Random"
+                    end
+                    _r17 = _r13
+                    _r18 = _r14
+                    _r19 = _r15
+                    _r20 = _r16
+                end
+                _r21 = _r17
+                _r22 = _r17
+                _r23 = false
+                _r24 = _r18
+                _r25 = _r19
+                _r26 = _r20
+            end
+            if _r21 then
+                local v8 = 1 + #p2
+                p2[v8] = 162739914
+                return
+            else
+                local _r27, _r28 = v10(function()
+        return ("NextInteger")(nil, 1, 1000)
+end)
+                local lv10 = _r28
+                local lv9 = _r27
+                local _r29, _r30 = v10(function()
+        return ("NextInteger")(nil, 1, 1000)
+end)
+                local v12 = _r30
+                local v11 = _r29
+                local _r94 = not lv9
+                local _r97 = _r24
+                local _r98 = _r25
+                local _r99 = _r26
+                local _r100 = nil
+                local _r101 = nil
+                local _r102 = nil
+                local _r103 = nil
+                if not not lv9 then
+                    local _r83 = not v11
+                    local _r84 = not v11
+                    local _r85 = _r24
+                    local _r86 = _r25
+                    local _r87 = _r26
+                    local _r88 = nil
+                    local _r89 = nil
+                    local _r90 = nil
+                    local _r91 = nil
+                    local _r92 = nil
+                    local _r93 = nil
+                    if not not v11 then
+                        local _t31 = "number" ~= type(lv10)
+                        local _r73 = _t31
+                        local _r74 = _t31
+                        local _r75 = _r25
+                        local _r76 = _r26
+                        local _r77 = nil
+                        local _r78 = nil
+                        local _r79 = nil
+                        local _r80 = nil
+                        local _r81 = nil
+                        local _r82 = nil
+                        if not _t31 then
+                            local _t32 = "number" ~= type(v12)
+                            local _r64 = _t32
+                            local _r65 = _t32
+                            local _r66 = _r26
+                            local _r67 = nil
+                            local _r68 = nil
+                            local _r69 = nil
+                            local _r70 = nil
+                            local _r71 = nil
+                            local _r72 = nil
+                            if not _t32 then
+                                local _r56 = lv10 % 1 ~= 0
+                                local _r57 = lv10 % 1 ~= 0
+                                local _r58 = false
+                                local _r59 = nil
+                                local _r60 = nil
+                                local _r61 = nil
+                                local _r62 = nil
+                                local _r63 = nil
+                                if lv10 % 1 == 0 then
+                                    local _r50 = v12 % 1 ~= 0
+                                    local _r51 = nil
+                                    local _r52 = nil
+                                    local _r53 = nil
+                                    local _r54 = nil
+                                    local _r55 = nil
+                                    if v12 % 1 == 0 then
+                                        local _r44 = lv10 < 1
+                                        local _r45 = lv10 < 1
+                                        local _r46 = nil
+                                        local _r47 = nil
+                                        local _r48 = nil
+                                        local _r49 = nil
+                                        if not (lv10 < 1) then
+                                            local _r39 = 1000 < lv10
+                                            local _r40 = 1000 < lv10
+                                            local _r41 = nil
+                                            local _r42 = nil
+                                            local _r43 = nil
+                                            if not (1000 < lv10) then
+                                                local _r35 = v12 < 1
+                                                local _r36 = v12 < 1
+                                                local _r37 = true
+                                                local _r38 = nil
+                                                if not (v12 < 1) then
+                                                    local _r33 = 1000 < v12
+                                                    local _r34 = nil
+                                                    if not (1000 < v12) then
+                                                        _r33 = v12 ~= lv10
+                                                        _r34 = lv10
+                                                    end
+                                                    _r35 = _r33
+                                                    _r36 = _r33
+                                                    _r37 = false
+                                                    _r38 = _r34
+                                                end
+                                                _r39 = _r35
+                                                _r40 = _r35
+                                                _r41 = _r36
+                                                _r42 = _r37
+                                                _r43 = _r38
+                                            end
+                                            _r44 = _r39
+                                            _r45 = _r39
+                                            _r46 = _r40
+                                            _r47 = _r41
+                                            _r48 = _r42
+                                            _r49 = _r43
+                                        end
+                                        _r50 = _r44
+                                        _r51 = _r45
+                                        _r52 = _r46
+                                        _r53 = _r47
+                                        _r54 = _r48
+                                        _r55 = _r49
+                                    end
+                                    _r56 = _r50
+                                    _r57 = _r50
+                                    _r58 = false
+                                    _r59 = _r51
+                                    _r60 = _r52
+                                    _r61 = _r53
+                                    _r62 = _r54
+                                    _r63 = _r55
+                                end
+                                _r64 = _r56
+                                _r65 = _r56
+                                _r66 = _r57
+                                _r67 = _r58
+                                _r68 = _r59
+                                _r69 = _r60
+                                _r70 = _r61
+                                _r71 = _r62
+                                _r72 = _r63
+                            end
+                            _r73 = _r64
+                            _r74 = _r64
+                            _r75 = _r65
+                            _r76 = _r66
+                            _r77 = _r67
+                            _r78 = _r68
+                            _r79 = _r69
+                            _r80 = _r70
+                            _r81 = _r71
+                            _r82 = _r72
+                        end
+                        _r83 = _r73
+                        _r84 = _r73
+                        _r85 = _r74
+                        _r86 = _r75
+                        _r87 = _r76
+                        _r88 = _r77
+                        _r89 = _r78
+                        _r90 = _r79
+                        _r91 = _r80
+                        _r92 = _r81
+                        _r93 = _r82
+                    end
+                    _r94 = _r83
+                    _r95 = _r83
+                    _r96 = _r84
+                    _r97 = _r85
+                    _r98 = _r86
+                    _r99 = _r87
+                    _r100 = _r88
+                    _r101 = _r89
+                    _r102 = _r90
+                    _r103 = _r91
+                    _r104 = _r92
+                    _r105 = _r93
+                end
+                if _r94 then
+                    local v14 = 1 + #p2
+                    p2[v14] = 831897745
+                    _r106 = v14
+                end
+                local _r107, _r108 = v10(function()
+        return ("NextNumber")(nil, 0, 1)
+end)
+                local v16 = _r108
+                local v15 = _r107
+                local _r109, _r110 = v10(function()
+        return v6:NextNumber(0, 1)
+end)
+                local v18 = _r110
+                local v17 = _r109
+                local _r155 = not v15
+                if not not v15 then
+                    local _r146 = not v17
+                    local _r147 = not v17
+                    local _r148 = _r97
+                    local _r149 = _r98
+                    local _r150 = _r99
+                    local _r151 = _r100
+                    local _r152 = _r101
+                    local _r153 = _r102
+                    local _r154 = _r103
+                    if not not v17 then
+                        local _t111 = "number" ~= type(v16)
+                        local _r138 = _t111
+                        local _r139 = _t111
+                        local _r140 = _r98
+                        local _r141 = _r99
+                        local _r142 = _r100
+                        local _r143 = _r101
+                        local _r144 = _r102
+                        local _r145 = _r103
+                        if not _t111 then
+                            local _t112 = "number" ~= type(v18)
+                            local _r131 = _t112
+                            local _r132 = _t112
+                            local _r133 = _r99
+                            local _r134 = _r100
+                            local _r135 = _r101
+                            local _r136 = _r102
+                            local _r137 = _r103
+                            if not _t112 then
+                                local _r125 = v16 < 0
+                                local _r126 = v16 < 0
+                                local _r127 = _r100
+                                local _r128 = _r101
+                                local _r129 = _r102
+                                local _r130 = _r103
+                                if not (v16 < 0) then
+                                    local _r120 = 1 < v16
+                                    local _r121 = 1 < v16
+                                    local _r122 = true
+                                    local _r123 = _r102
+                                    local _r124 = _r103
+                                    if not (1 < v16) then
+                                        local _r116 = v18 < 0
+                                        local _r117 = v18 < 0
+                                        local _r118 = _r102
+                                        local _r119 = _r103
+                                        if not (v18 < 0) then
+                                            local _r113 = 1 < v18
+                                            local _r114 = 1 < v18
+                                            local _r115 = _r103
+                                            if not (1 < v18) then
+                                                _r113 = v18 ~= v16
+                                                _r114 = v18 ~= v16
+                                                _r115 = v16
+                                            end
+                                            _r116 = _r113
+                                            _r117 = _r113
+                                            _r118 = _r114
+                                            _r119 = _r115
+                                        end
+                                        _r120 = _r116
+                                        _r121 = _r116
+                                        _r122 = _r117
+                                        _r123 = _r118
+                                        _r124 = _r119
+                                    end
+                                    _r125 = _r120
+                                    _r126 = _r120
+                                    _r127 = _r121
+                                    _r128 = _r122
+                                    _r129 = _r123
+                                    _r130 = _r124
+                                end
+                                _r131 = _r125
+                                _r132 = _r125
+                                _r133 = _r126
+                                _r134 = _r127
+                                _r135 = _r128
+                                _r136 = _r129
+                                _r137 = _r130
+                            end
+                            _r138 = _r131
+                            _r139 = _r131
+                            _r140 = _r132
+                            _r141 = _r133
+                            _r142 = _r134
+                            _r143 = _r135
+                            _r144 = _r136
+                            _r145 = _r137
+                        end
+                        _r146 = _r138
+                        _r147 = _r138
+                        _r148 = _r139
+                        _r149 = _r140
+                        _r150 = _r141
+                        _r151 = _r142
+                        _r152 = _r143
+                        _r153 = _r144
+                        _r154 = _r145
+                    end
+                    _r155 = _r146
+                    _r156 = _r146
+                    _r157 = _r147
+                    _r158 = _r148
+                    _r159 = _r149
+                    _r160 = _r150
+                    _r161 = _r151
+                    _r162 = _r152
+                    _r163 = _r153
+                    _r164 = _r154
+                end
+                if _r155 then
+                    local v20 = 1 + #p2
+                    p2[v20] = 641843303
+                end
+                return
+            end
+        end
+end
+        local v31
+        v31 = function(p1, p2)
+        local _r1, _r2 = v10(Color3.fromRGB, 120, 95, 172)
+        local v4 = _r2
+        local v3 = _r1
+        local _r4 = not v3
+        if not not v3 then
+            local _t3 = not v9(v4, "Color3")
+            _r4 = _t3
+            _r5 = _t3
+            _r6 = v4
+            _r7 = "Color3"
+        end
+        if _r4 then
+            local v6 = 1 + #p2
+            p2[v6] = 281231889
+            return
+        else
+            local v7 = function(p1, p2)
+        if "number" ~= type(p1) then
+            return false
+        else
+            local _t1 = v8(p1 - p2 / 255) < 0.01
+            local _s2 = _t1
+            if not _t1 then
+                _s2 = v8(p1 - p2) < 0.5
+            end
+            return _s2
+        end
+end
+            local _r8, _r9 = v10(function()
+        return v4.R
+end)
+            local lv9 = _r9
+            local lv8 = _r8
+            local _r10, _r11 = v10(function()
+        return v4.G
+end)
+            local v11 = _r11
+            local lv10 = _r10
+            local _r12, _r13 = v10(function()
+        return v4.B
+end)
+            local v13 = _r13
+            local lv12 = _r12
+            local _r15 = not lv8
+            if not not lv8 then
+                local _t14 = not v7(lv9, 120)
+                _r15 = _t14
+                _r16 = _t14
+                _r17 = lv9
+                _r18 = 120
+                _r19 = 1
+            end
+            if _r15 then
+                local v15 = 1 + #p2
+                p2[v15] = 1109887455
+                _r20 = v15
+            end
+            local _r22 = not lv10
+            if not not lv10 then
+                local _t21 = not v7(v11, 95)
+                _r22 = _t21
+                _r23 = _t21
+                _r24 = v11
+                _r25 = 95
+                _r26 = false
+                _r27 = false
+            end
+            if _r22 then
+                local v17 = #p2 + 1
+                p2[v17] = 1698699432
+                _r28 = v17
+            end
+            local _r30 = not lv12
+            if not not lv12 then
+                local _t29 = not v7(v13, 172)
+                _r30 = _t29
+                _r31 = _t29
+                _r32 = v13
+                _r33 = 172
+                _r34 = 3
+            end
+            if _r30 then
+                local v19 = 1 + #p2
+                p2[v19] = 748367937
+            end
+            local _r35, _r36 = v10(function()
+        return v4.ToHex
+end)
+            local v20 = _r35
+            local _r38 = v20
+            if v20 then
+                local _t37 = "function" == type(_r36)
+                _r38 = _t37
+                _r39 = _t37
+                _r40 = "function"
+            end
+            if _r38 then
+                local _r41, _r42 = v10(function()
+        return ("ToHex")(true)
+end)
+                if not _r41 then
+                    local v25 = #p2 + 1
+                    p2[v25] = 82516033
+                else
+                    local _t43 = type(_r42) == "string"
+                    local _r45 = _t43
+                    if _t43 then
+                        local _t44 = "785FAC" ~= ("upper")(true)
+                        _r45 = _t44
+                        _r46 = _t44
+                        _r47 = ("upper")(true)
+                        _r48 = false
+                        _r49 = ""
+                    end
+                    if _r45 then
+                        local v27 = #p2 + 1
+                        p2[v27] = 142761936
+                    end
+                end
+            end
+            return
+        end
+end
+        local v32
+        v32 = function(p1, p2)
+        local v3 = coroutine.create(function()
+        return
+end)
+        local _r1, _r2 = v10(coroutine.status, v3)
+        if not _r1 or _r2 ~= "suspended" then
+            local v8 = #p2 + 1
+            p2[v8] = 1045105808
+        end
+        local _r3, _r4, _r5 = v10(coroutine.resume, v3)
+        local v9 = _r3
+        local v12 = select(2, v10(coroutine.status, v3))
+        local _r10 = not v9
+        if not not v9 then
+            local _t6 = type(_r4) ~= "boolean"
+            local _r7 = _t6
+            local _r8 = _t6
+            local _r9 = false
+            if not _t6 then
+                _r7 = v12 ~= "dead"
+                _r8 = v12 ~= "dead"
+                _r9 = "dead"
+            end
+            _r10 = _r7
+            _r11 = _r8
+            _r12 = _r9
+        end
+        if _r10 then
+            local v14 = #p2 + 1
+            p2[v14] = 1149274527
+        end
+        local _r13, _r14 = v10(coroutine.create, function(p1)
+        coroutine.yield(1 + p1)
+        return "done"
+end)
+        local v16 = _r14
+        local v15 = _r13
+        local _r16 = v15
+        if v15 then
+            local _t15 = "thread" == type(v16)
+            _r16 = _t15
+            _r17 = "thread"
+        end
+        if _r16 then
+            local _r18, _r19, _r20 = v10(coroutine.resume, v16, 41)
+            local v19 = _r20
+            local v18 = _r19
+            local v17 = _r18
+            local _r24 = not v17
+            local _r27 = 41
+            if not not v17 then
+                local _r21 = not v18
+                local _r22 = not v18
+                local _r23 = 41
+                if not not v18 then
+                    _r21 = v19 ~= 42
+                    _r22 = v19 ~= 42
+                    _r23 = 42
+                end
+                _r24 = _r21
+                _r25 = _r21
+                _r26 = _r22
+                _r27 = _r23
+            end
+            local _r28 = _r27
+            if _r24 then
+                local v21 = #p2 + 1
+                p2[v21] = 626067532
+                _r28 = true
+            end
+            local _r29, _r30, _r31 = v10(coroutine.resume, v16)
+            local v24 = _r31
+            local v23 = _r30
+            local v22 = _r29
+            local _r36 = not v22
+            if not not v22 then
+                local _r32 = not v23
+                local _r33 = not v23
+                local _r34 = _r28
+                local _r35 = v3
+                if not not v23 then
+                    _r32 = "done" ~= v24
+                    _r33 = "done" ~= v24
+                    _r34 = v24
+                    _r35 = false
+                end
+                _r36 = _r32
+                _r37 = _r32
+                _r38 = _r33
+                _r39 = _r34
+                _r40 = _r35
+            end
+            if _r36 then
+                local v26 = 1 + #p2
+                p2[v26] = 649288880
+            end
+            if "function" == type(coroutine.close) then
+                local v27 = v10(coroutine.close, v16)
+                local _r41 = not v27
+                local _r42 = nil
+                local _r43 = v16
+                if not v27 then
+                    local v28 = p2
+                    local v29 = 1 + #p2
+                    v28[v29] = 835985049
+                    _r41 = 835985049
+                    _r42 = v28
+                    _r43 = v29
+                end
+                _r44 = _r41
+                _r45 = _r42
+                _r46 = _r43
+            end
+        else
+            local v31 = #p2 + 1
+            p2[v31] = 1879713360
+        end
+        local _r47, _r48 = v10(coroutine.status, coroutine.running())
+        local v33 = _r48
+        local v32 = _r47
+        local _r50 = not v32
+        if not not v32 then
+            local _t49 = "string" ~= type(v33)
+            _r50 = _t49
+            _r51 = _t49
+            _r52 = type(v33)
+        end
+        if _r50 then
+            local v35 = #p2 + 1
+            p2[v35] = 97401565
+        end
+        return
+end
+        v33 = function(p1, p2)
+        local _r1, _r2 = v10(function()
+        return workspace
+end)
+        local v4 = _r2
+        local v3 = _r1
+        local _s3 = not v3
+        if not not v3 then
+            _s3 = nil == v4
+        end
+        if _s3 then
+            local v6 = 1 + #p2
+            p2[v6] = "workspace"
+            return
+        elseif not v9(v4, "Instance") then
+            local v8 = #p2 + 1
+            p2[v8] = 1094108103
+            return
+        else
+            local _r4, _r5 = v10(function()
+        return game
+end)
+            local lv9 = _r4
+            local _s6 = lv9
+            if lv9 then
+                _s6 = _r5 ~= nil
+            end
+            if _s6 then
+                local _r7, _r8 = v10(function()
+        return ("GetService")(false, "Workspace")
+end)
+                local v11 = _r7
+                local _s9 = not v11
+                if not not v11 then
+                    _s9 = _r8 ~= v4
+                end
+                if _s9 then
+                    local v14 = #p2 + 1
+                    p2[v14] = 322337514
+                end
+            end
+            local _r10, _r11 = v10(function()
+        return v4.ClassName
+end)
+            local v15 = _r10
+            local _s12 = not v15
+            if not not v15 then
+                _s12 = _r11 ~= "Workspace"
+            end
+            if _s12 then
+                local v18 = #p2 + 1
+                p2[v18] = 322959687
+            end
+            return
+        end
+end
+        v34 = {{116602410, function()
+        return "A"
+end, "A"}, {396472682, function()
+        return 65
+end, 65}, {1905509080, function()
+        return string.sub("abc", 2, 2)
+end, "b"}, {833248699, function()
+        return "ab"
+end, "ab"}, {1321592961, function()
+        return 6
+end, 6}, {1857432853, function()
+        return 1
+end, 1}, {1217004731, function()
+        return -2
+end, -2}, {1782684429, function()
+        return tonumber(" -23 ")
+end, -23}, {1450697655, function()
+        return tonumber("not-a-number")
+end, nil}, {2023513909, function()
+        return select("#", nil, false, nil)
+end, 3}, {567576841, function()
+        local v1 = {}
+        local v2 = v6(pcall(function()
+        return v1, nil
+end))
+        local _r4 = v2.n == 3
+        if v2.n == 3 then
+            local _r3 = true == v2[1]
+            if true == v2[1] then
+                local _t1 = rawequal(v2[2], v1)
+                local _r2 = _t1
+                if _t1 then
+                    _r2 = nil == v2[3]
+                end
+                _r3 = _r2
+            end
+            _r4 = _r3
+        end
+        return _r4
+end, true}, {795251623, function()
+        local v1 = {}
+        local v2 = v6(pcall(function()
+        error(v1, 0)
+        return
+end))
+        local _r3 = v2.n == 2
+        if v2.n == 2 then
+            local _r2 = false == v2[1]
+            if false == v2[1] then
+                local _t1 = rawequal(v2[2], v1)
+                _r2 = _t1
+            end
+            _r3 = _r2
+        end
+        return _r3
+end, true}, {1772100628, function()
+        return string.rep("ab", 2)
+end, "abab"}, {1052546746, function()
+        return type(table.create(3))
+end, "table"}, {123589273, function()
+        return table.move({1, 2, 3}, 1, 2, 1, {})[2]
+end, 2}, {627677027, function()
+        return bit32.rrotate(4294967301.0, 1)
+end, 2147483650.0}}
+        v35 = function(p1, p2)
+        for v6, v7 in ipairs(v34) do
+            local _r1, _r2 = v10(v7[2])
+            if not _r1 or v7[3] ~= _r2 then
+                local v11 = #p2 + 1
+                p2[v11] = 1537739537 .. v7[1]
+            end
+        end
+        return
+end
+        local v36
+        v36 = function(p1, p2)
+        local v3 = debug.info(1, "s")
+        if "[string \"script\"]" ~= v3 then
+            local v5 = 1 + #p2
+            p2[v5] = "debugsource"
+        end
+        return
+end
+        local v37
+        v37 = function(p1, p2)
+        local _r1 = p1.tt
+        if not p1.tt then
+            _r1 = 1
+        end
+        local v3 = _r1
+        if 3 <= v3 then
+            return
+        else
+            local v4 = isexecutorclosure
+            if type(v4) ~= "function" then
+                if 1 == v3 then
+                    local v5 = p2
+                    local v6 = #p2 + 1
+                    v5[v6] = 1780904219
+                    _r2 = 1780904219
+                    _r3 = v5
+                    _r4 = v6
+                end
+            else
+                local _r5, _r6 = v10(function()
+        local _t1 = true ~= v4(function()
+        return
+end)
+        local _s2 = _t1
+        if not _t1 then
+            _s2 = v4(v4) ~= true
+        end
+        if _s2 then
+            return false
+        else
+            local _t3 = v4(print) ~= false
+            local _s4 = _t3
+            if not _t3 then
+                _s4 = false ~= v4(math.abs)
+            end
+            if _s4 then
+                return false
+            else
+                local _s5 = loadstring
+                if not loadstring then
+                    _s5 = load
+                end
+                local v1 = _s5
+                local _t6 = type(v1) == "function"
+                local _s7 = _t6
+                if _t6 then
+                    _s7 = v4(v1) ~= true
+                end
+                if _s7 then
+                    return false
+                else
+                    local v2 = hookfunction
+                    local _t8 = type(v2) == "function"
+                    local _s9 = _t8
+                    if _t8 then
+                        _s9 = true ~= v4(v2)
+                    end
+                    if _s9 then
+                        return false
+                    else
+                        local v3 = game
+                        local _s12 = v3 == nil
+                        if v3 ~= nil then
+                            local _t10 = "function" ~= type(v3.GetService)
+                            local _s11 = _t10
+                            if not _t10 then
+                                _s11 = v4(v3.GetService) ~= false
+                            end
+                            _s12 = _s11
+                        end
+                        if _s12 then
+                            return false
+                        else
+                            return true
+                        end
+                    end
+                end
+            end
+        end
+end)
+                if not _r5 or _r6 ~= true then
+                    local lv10 = #p2 + 1
+                    p2[lv10] = 1780904219
+                end
+            end
+            local _r7 = cloneref
+            if not cloneref then
+                _r7 = clonereference
+            end
+            local v11 = _r7
+            if type(v11) ~= "function" then
+                if 1 == v3 then
+                    local v12 = p2
+                    local v13 = #p2 + 1
+                    v12[v13] = 874489185
+                    _r8 = 874489185
+                    _r9 = v12
+                    _r10 = v13
+                end
+            else
+                local _r11, _r12 = v10(function()
+        local v1 = Instance.new("Folder")
+        local v2 = v11(v1)
+        local _s3 = v2 == nil
+        if v2 ~= nil then
+            local _t1 = typeof(v2) ~= "Instance"
+            local _s2 = _t1
+            if not _t1 then
+                _s2 = type(v2) ~= "userdata"
+            end
+            _s3 = _s2
+        end
+        if _s3 then
+            return false
+        else
+            local _s4 = v1 == v2
+            if v1 ~= v2 then
+                _s4 = rawequal(v1, v2)
+            end
+            if _s4 then
+                return false
+            else
+                local v3 = compareinstances
+                if "function" == type(v3) then
+                    local _t5 = v3(v1, v2) ~= true
+                    local _s6 = _t5
+                    if not _t5 then
+                        _s6 = true ~= v3(v1, v1)
+                    end
+                    if _s6 then
+                        return false
+                    end
+                end
+                return true
+            end
+        end
+end)
+                if not _r11 or _r12 ~= true then
+                    local v17 = #p2 + 1
+                    p2[v17] = 874489185
+                end
+            end
+            return
+        end
+end
+        v3.new = function(p1)
+        local _r1 = p1
+        if not p1 then
+            _r1 = {}
+        end
+        p1 = _r1
+        local v2 = setmetatable({}, v3)
+        local _r2 = p1.tV
+        if not p1.tV then
+            _r2 = "error"
+        end
+        v2["tV"] = _r2
+        v2["tu"] = p1.tu
+        local _r3 = p1.tt
+        if not p1.tt then
+            _r3 = 1
+        end
+        v2["tt"] = _r3
+        v2["tF"] = p1.tF
+        v2["tj"] = {}
+        return v2
+end
+        v3.td = function(p1, p2)
+        do
+            local _t1 = "string" ~= type("SM7JQH1QX749")
+            local _r2 = _t1
+            if not _t1 then
+                _r2 = false
+                _r3 = 12
+            end
+            if _r2 then
+                local v4 = 1 + #p2
+                p2[v4] = 1118564797
+                return
+            else
+                for v5 = 1, 12 do
+                    local v9 = ("byte")(nil, v5)
+                    local _r13 = nil == v9
+                    if nil ~= v9 then
+                        local _r4 = 48 <= v9
+                        local _r5 = nil
+                        if 48 <= v9 then
+                            _r4 = v9 <= 57
+                            _r5 = 57
+                        end
+                        local _r9 = _r4
+                        local _r10 = _r4
+                        local _r11 = _r5
+                        local _r12 = nil
+                        if not _r4 then
+                            local _r6 = 65 <= v9
+                            local _r7 = 65 <= v9
+                            local _r8 = nil
+                            if 65 <= v9 then
+                                _r6 = v9 <= 90
+                                _r7 = v9 <= 90
+                                _r8 = 90
+                            end
+                            _r9 = _r6
+                            _r10 = _r6
+                            _r11 = _r7
+                            _r12 = _r8
+                        end
+                        _r13 = not _r9
+                        _r14 = not _r9
+                        _r15 = _r10
+                        _r16 = _r11
+                        _r17 = _r12
+                    end
+                    if _r13 then
+                        local v11 = #p2 + 1
+                        p2[v11] = 15439119
+                        return
+                    end
+                end
+                local v12 = 0
+                for v13 = 1, 12 do
+                    v12 = (("byte")(nil, v13) + 31 * v12) % 2147483647
+                end
+                if 1921073879 ~= v12 then
+                    local v18 = 1 + #p2
+                    p2[v18] = 1030879477
+                end
+                return
+            end
+        end
+end
+        v3.tp = function(p1, p2)
+        local lv3 = {}
+        local v4 = {{"nonce", v3.td}, {"buffer", v17}, {"meta", v19}, {"random", v30}, {"extra-libraries", v21}, {"datatypes", v22}, {"enum-lookup", v23}, {"runservice", v24}, {"instances", v25}, {"traceback-shape", v28}, {"ray-geometry", v26}, {"terrain-geometry", v27}, {"color", v31}, {"coroutine", v32}, {"task", v18}, {"bit32", v20}, {"workspace", v33}, {"loadstring", v29}, {"host", v35}, {"debugsource", v36}, {"executor", v37}}
+        for v8, v9 in ipairs(v4) do
+            local v11 = v9[2]
+            local v10 = v9[1]
+            if nil == p2 or p2[v8] then
+                local _r1, _r2 = pcall(v11, p1, lv3)
+                if not _r1 then
+                    local v14 = lv3
+                    local v15 = 1 + #lv3
+                    v14[v15] = v10 .. ".exception"
+                    _r3 = v10 .. ".exception"
+                    _r4 = v14
+                    _r5 = v15
+                end
+            end
+        end
+        v3["tb"] = v4
+        p1["tj"] = lv3
+        if 2 <= #lv3 then
+            return ("ta")(#lv3)
+        else
+            return ("tZ")(#lv3)
+        end
+end
+        v3.ta = function(p1)
+        if "return" == p1.tV then
+            return false
+        else
+            local _s1 = p1.tV == "callback"
+            if p1.tV == "callback" then
+                _s1 = "function" == type(p1.tu)
+            end
+            if _s1 then
+                return p1.tu(p1.tj)
+            else
+                error(p1.tF, 0)
+                return
+            end
+        end
+end
+        v3.tZ = function(p1)
+        return true
+end
+        v3.tD = function(p1)
+        local lv2 = v3.tp(p1)
+        if lv2 ~= true then
+            return lv2
+        else
+            local lv3 = {}
+            local v4 = 0
+            for v5 = 1, 12 do
+                v4 = (v4 * 7 + ("SM7JQH1QX749"):byte(v5)) % 1009
+            end
+            local v9 = #v3.tb
+            local v10 = {}
+            for v11 = 1, v9 do
+                v10[v11] = v11
+            end
+            local _s1 = v9 < 8
+            if v9 < 8 then
+                _s1 = v9
+            end
+            local _s2 = _s1
+            if not _s1 then
+                _s2 = 8
+            end
+            for v18 = 1, _s2 do
+                v4 = (v18 * 17 + v4 * 31) % 1009
+                local v22 = v4 % #v10 + 1
+                local v24 = v10[v22]
+                lv3[v24] = true
+                table.remove(v10, v22)
+            end
+            return v3.tp(p1, lv3)
+        end
+end
+        return v3
+end)()
+local v3 = v2.new({tV = "error", tt = 1, tF = "VM fault ESMWJ7CLJH"})
+local _r1, _r2 = pcall(function()
+        return ("tD")(nil)
+end)
+local v5 = _r2
+local v4 = _r1
+local _t3 = getfenv().pcall
+local _t4 = getfenv().error
+local v6 = _t3(getfenv().error, "")
+if not v4 or v5 ~= true then
+    local _t5 = getfenv().error
+    getfenv().error("VM fault ESMWJ7CLJH", 0)
+    return
+elseif false ~= v6 then
+    local _t6 = getfenv().error
+    getfenv().error("VM fault ESMWJ7CLJH", 0)
+    return
+end
