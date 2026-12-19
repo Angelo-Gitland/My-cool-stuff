@@ -1,0 +1,1394 @@
+-- Volt Bolt Custom UI Template V4
+-- Style 2: Minimal Floating Pill / Compact Layout
+-- All features preserved from original, UI redesigned with Lemon Pill aesthetic.
+-- Added glassy overlay, RGB toggle/slider updating, and V2 logo.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- Configuration
+getgenv().Menu_Keybind = Enum.KeyCode.RightControl
+getgenv().ESP_Enabled = false
+getgenv().ESP_Names = false
+getgenv().ESP_Boxes = false
+getgenv().ESP_Tracers = false
+getgenv().Selected_Theme = "Black & Purple (Default)"
+getgenv().FOV_Value = 70
+
+-- Game Toggles
+getgenv().Auto_Buy = false
+getgenv().Auto_Upgrade = false
+getgenv().Auto_Rebirth = false
+getgenv().Auto_Evolve = false
+getgenv().Auto_Ascend = false
+getgenv().Collect_Fruits = false
+getgenv().Xray_Enabled = false
+getgenv().Anti_AFK = false
+
+-- Player Toggles
+getgenv().WalkSpeed_Enabled = false
+getgenv().WalkSpeed_Value = 16
+getgenv().NoClip_Enabled = false
+getgenv().InfJump_Enabled = false
+
+-- FPS Booster
+getgenv().FPSBooster_Enabled = false
+
+-- New toggles for requested features
+getgenv().ESP_Roles = false
+getgenv().SeekAll_Enabled = false
+getgenv().AutoCoins_Enabled = false
+getgenv().SafePlace_Enabled = false
+
+-- Safe place location (adjust as needed)
+local SAFE_PLACE_CFRAME = CFrame.new(0, 10, 0) -- you can change to a specific spawn point
+
+-- UI Scaling & Mobile Optimization
+local screenSize = Camera.ViewportSize
+local isMobile = screenSize.X < 800 or UserInputService.TouchEnabled
+local scale = isMobile and 0.7 or 0.8
+local function scaled(n) return math.floor(n * scale) end
+
+-- Theme Configuration (Pill style base colors)
+local T = {
+    BG = Color3.fromRGB(15, 15, 15),
+    Panel = Color3.fromRGB(25, 25, 25),
+    PanelAlt = Color3.fromRGB(40, 40, 40),
+    Border = Color3.fromRGB(255, 200, 0),   -- Lemon Yellow
+    Accent = Color3.fromRGB(255, 200, 0),
+    Text = Color3.fromRGB(255, 255, 255),
+    TextDim = Color3.fromRGB(150, 150, 150),
+    ToggleOn = Color3.fromRGB(255, 200, 0),
+    ToggleOff = Color3.fromRGB(40, 40, 40),
+    Glass = Color3.fromRGB(255, 255, 255),
+}
+
+-- RGB Theme state
+local rgbThemeActive = false
+local rgbHue = 0
+local rgbUpdateConnection = nil
+
+-- Utility
+local function tween(obj, props, t)
+    local ti = TweenInfo.new(t or 0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    TweenService:Create(obj, ti, props):Play()
+end
+
+-- Main ScreenGui
+local sg = Instance.new("ScreenGui")
+sg.Name = "VoltBoltV4_Pill"
+sg.ResetOnSpawn = false
+sg.IgnoreGuiInset = true
+pcall(function() sg.Parent = CoreGui end)
+
+-- ============================================================
+-- INTRO ANIMATION (5 seconds)
+-- ============================================================
+local introSG = Instance.new("ScreenGui")
+introSG.Name = "V2Intro"
+introSG.ResetOnSpawn = false
+introSG.IgnoreGuiInset = true
+introSG.DisplayOrder = 100
+pcall(function() introSG.Parent = CoreGui end)
+
+local introBG = Instance.new("Frame")
+introBG.Size = UDim2.new(1, 0, 1, 0)
+introBG.BackgroundColor3 = Color3.fromRGB(5, 5, 10)
+introBG.BorderSizePixel = 0
+introBG.Parent = introSG
+
+local madeBy = Instance.new("TextLabel")
+madeBy.Size = UDim2.new(1, 0, 0, 30)
+madeBy.Position = UDim2.new(0, 0, 0.5, -40)
+madeBy.BackgroundTransparency = 1
+madeBy.Text = "Made by"
+madeBy.TextColor3 = T.TextDim
+madeBy.TextTransparency = 1
+madeBy.TextSize = scaled(18)
+madeBy.Font = Enum.Font.Gotham
+madeBy.Parent = introBG
+
+local v2Text = Instance.new("TextLabel")
+v2Text.Size = UDim2.new(1, 0, 0, 60)
+v2Text.Position = UDim2.new(0, 0, 0.5, -10)
+v2Text.BackgroundTransparency = 1
+v2Text.Text = "V2"
+v2Text.TextColor3 = Color3.fromRGB(0, 100, 255) -- nice dark bright blue
+v2Text.TextTransparency = 1
+v2Text.TextSize = scaled(48)
+v2Text.Font = Enum.Font.GothamBlack
+v2Text.Parent = introBG
+
+local underline = Instance.new("Frame")
+underline.Size = UDim2.new(0, 0, 0, 3)
+underline.Position = UDim2.new(0.5, 0, 0.5, 50)
+underline.AnchorPoint = Vector2.new(0.5, 0.5)
+underline.BackgroundColor3 = Color3.fromRGB(0, 100, 255) -- match
+underline.BorderSizePixel = 0
+underline.Parent = introBG
+Instance.new("UICorner", underline).CornerRadius = UDim.new(0, 2)
+
+task.spawn(function()
+    task.wait(0.2)
+    tween(madeBy, {TextTransparency = 0}, 0.5)
+    task.wait(0.3)
+    tween(v2Text, {TextTransparency = 0, TextSize = scaled(60)}, 0.6, Enum.EasingStyle.Back)
+    task.wait(0.3)
+    tween(underline, {Size = UDim2.new(0, 100, 0, 3)}, 0.4)
+    task.wait(1.5)  -- hold for 1.5s
+    tween(introBG, {BackgroundTransparency = 1}, 0.8)
+    tween(madeBy, {TextTransparency = 1}, 0.4)
+    tween(v2Text, {TextTransparency = 1, Position = UDim2.new(0, 0, 0.5, -30)}, 0.4)
+    tween(underline, {Size = UDim2.new(0, 0, 0, 3)}, 0.3)
+    task.wait(0.8)
+    introSG:Destroy()
+end)
+
+-- Floating Toggle Button (Pill style) - now shows "V2"
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0, scaled(48), 0, scaled(48))
+toggleBtn.Position = UDim2.new(1, -scaled(60), 0.5, -scaled(24))  -- right side, vertically centered
+toggleBtn.BackgroundColor3 = T.BG
+toggleBtn.BackgroundTransparency = 0.2  -- slight glass
+toggleBtn.Text = "V2"                    -- changed from "L"
+toggleBtn.TextColor3 = T.Accent
+toggleBtn.TextSize = 20
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.Parent = sg
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(1, 0)
+local tStroke = Instance.new("UIStroke", toggleBtn)
+tStroke.Color = T.Accent
+tStroke.Thickness = 2
+tStroke.Transparency = 0.3
+
+-- Main Frame (Pill Shape) - with glassy transparency
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, scaled(350), 0, scaled(480))
+mainFrame.Position = UDim2.new(0.5, -scaled(175), 0.5, -scaled(240))
+mainFrame.BackgroundColor3 = T.BG
+mainFrame.BackgroundTransparency = 0.15   -- semi-transparent for glass effect
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = sg
+mainFrame.Visible = true
+
+local corner = Instance.new("UICorner", mainFrame)
+corner.CornerRadius = UDim.new(0, 24)
+local stroke = Instance.new("UIStroke", mainFrame)
+stroke.Color = T.Accent
+stroke.Thickness = 2
+stroke.Transparency = 0.5
+
+-- Glass overlay (blur effect via semi-transparent white)
+local glassOverlay = Instance.new("Frame")
+glassOverlay.Size = UDim2.new(1, 0, 1, 0)
+glassOverlay.Position = UDim2.new(0, 0, 0, 0)
+glassOverlay.BackgroundColor3 = T.Glass
+glassOverlay.BackgroundTransparency = 0.97
+glassOverlay.BorderSizePixel = 0
+glassOverlay.Parent = mainFrame
+Instance.new("UICorner", glassOverlay).CornerRadius = UDim.new(0, 24)
+
+-- Header (with title, minimize and close buttons)
+local header = Instance.new("Frame")
+header.Size = UDim2.new(1, 0, 0, scaled(50))
+header.BackgroundTransparency = 1
+header.Parent = mainFrame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -scaled(100), 1, 0)
+title.Position = UDim2.new(0, 15, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "V2'S 100 PLAYER H&S HUB"  -- changed
+title.TextColor3 = T.Accent
+title.TextSize = 16
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = header
+
+-- FPS/Ping counter - moved further left to avoid overlap
+local fpsPingLabel = Instance.new("TextLabel")
+fpsPingLabel.Size = UDim2.new(0, scaled(100), 1, 0)
+fpsPingLabel.Position = UDim2.new(1, -scaled(170), 0, 0)
+fpsPingLabel.BackgroundTransparency = 1
+fpsPingLabel.Text = "FPS: 0 | PING: 0"
+fpsPingLabel.TextColor3 = T.TextDim
+fpsPingLabel.TextSize = scaled(9)
+fpsPingLabel.Font = Enum.Font.Gotham
+fpsPingLabel.TextXAlignment = Enum.TextXAlignment.Right
+fpsPingLabel.Parent = header
+
+-- Update FPS/Ping
+local lastCounterUpdate = 0
+RunService.RenderStepped:Connect(function(dt)
+    if os.clock() - lastCounterUpdate > 0.5 then
+        lastCounterUpdate = os.clock()
+        local fps = math.floor(1 / dt)
+        local ping = 0
+        pcall(function()
+            ping = math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue())
+        end)
+        fpsPingLabel.Text = "FPS: " .. fps .. " | PING: " .. ping
+    end
+end)
+
+-- Minimize and Close buttons
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, scaled(28), 0, scaled(28))
+minBtn.Position = UDim2.new(1, -scaled(65), 0.5, -scaled(14))
+minBtn.BackgroundColor3 = T.PanelAlt
+minBtn.BackgroundTransparency = 0.5
+minBtn.Text = "−"
+minBtn.TextColor3 = T.Accent
+minBtn.TextSize = 18
+minBtn.Font = Enum.Font.Gotham
+minBtn.Parent = header
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, scaled(28), 0, scaled(28))
+closeBtn.Position = UDim2.new(1, -scaled(32), 0.5, -scaled(14))
+closeBtn.BackgroundColor3 = T.PanelAlt
+closeBtn.BackgroundTransparency = 0.5
+closeBtn.Text = "✕"
+closeBtn.TextColor3 = T.Accent
+closeBtn.TextSize = 16
+closeBtn.Font = Enum.Font.Gotham
+closeBtn.Parent = header
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+-- Toggle menu function
+local function toggleMenu()
+    mainFrame.Visible = not mainFrame.Visible
+end
+
+minBtn.MouseButton1Click:Connect(toggleMenu)
+closeBtn.MouseButton1Click:Connect(toggleMenu)
+toggleBtn.MouseButton1Click:Connect(toggleMenu)
+
+UserInputService.InputBegan:Connect(function(input, processed)
+    if not processed and input.KeyCode == getgenv().Menu_Keybind then
+        toggleMenu()
+    end
+end)
+
+-- Content Container (above tabs)
+local contentContainer = Instance.new("Frame")
+contentContainer.Size = UDim2.new(1, -20, 1, -scaled(105))  -- adjusted bottom margin for top tabs
+contentContainer.Position = UDim2.new(0, 10, 0, scaled(95))  -- below header + tab
+contentContainer.BackgroundTransparency = 1
+contentContainer.Parent = mainFrame
+
+-- Tab Bar (top pill) - moved from bottom to top
+local tabFrame = Instance.new("Frame")
+tabFrame.Size = UDim2.new(0.9, 0, 0, scaled(40))
+tabFrame.Position = UDim2.new(0.05, 0, 0, scaled(50))  -- directly below header
+tabFrame.BackgroundColor3 = T.Panel
+tabFrame.BackgroundTransparency = 0.3
+tabFrame.Parent = mainFrame
+Instance.new("UICorner", tabFrame).CornerRadius = UDim.new(1, 0)
+
+local tabContainer = Instance.new("ScrollingFrame")
+tabContainer.Size = UDim2.new(1, -20, 1, 0)
+tabContainer.Position = UDim2.new(0, 10, 0, 0)
+tabContainer.BackgroundTransparency = 1
+tabContainer.BorderSizePixel = 0
+tabContainer.ScrollBarThickness = 0
+tabContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
+tabContainer.ScrollingDirection = Enum.ScrollingDirection.X
+tabContainer.Parent = tabFrame
+local tabLayout = Instance.new("UIListLayout", tabContainer)
+tabLayout.FillDirection = Enum.FillDirection.Horizontal
+tabLayout.Padding = UDim.new(0, 15)
+tabLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+
+-- Tabs and pages storage
+local tabs = {}
+local currentTab = nil
+local toggles = {}
+local sliders = {}
+
+-- UI Creation Functions (Pill style)
+function createTab(name)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 0, 0.7, 0)
+    btn.AutomaticSize = Enum.AutomaticSize.X
+    btn.BackgroundTransparency = 1
+    btn.Text = name
+    btn.TextColor3 = T.TextDim
+    btn.TextSize = 12
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = tabContainer
+
+    local page = Instance.new("ScrollingFrame")
+    page.Size = UDim2.new(1, 0, 1, 0)
+    page.BackgroundTransparency = 1
+    page.BorderSizePixel = 0
+    page.Visible = false
+    page.ScrollBarThickness = 0
+    page.Parent = contentContainer
+    local pageLayout = Instance.new("UIListLayout", page)
+    pageLayout.Padding = UDim.new(0, 8)
+
+    btn.MouseButton1Click:Connect(function()
+        if currentTab then
+            currentTab.page.Visible = false
+            tween(currentTab.btn, {TextColor3 = T.TextDim})
+        end
+        page.Visible = true
+        tween(btn, {TextColor3 = T.Accent})
+        currentTab = {btn = btn, page = page}
+    end)
+
+    if #tabs == 0 then
+        page.Visible = true
+        btn.TextColor3 = T.Accent
+        currentTab = {btn = btn, page = page}
+    end
+    table.insert(tabs, btn)
+    -- Add extra width to ensure "UI SETTINGS" is fully visible
+    tabContainer.CanvasSize = UDim2.new(0, tabLayout.AbsoluteContentSize.X + 50, 0, 0)
+    return page
+end
+
+function createToggle(parent, name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, scaled(40))
+    btn.BackgroundColor3 = T.Panel
+    btn.BackgroundTransparency = 0.4
+    btn.Text = "  " .. name
+    btn.TextColor3 = T.Text
+    btn.TextSize = 12
+    btn.Font = Enum.Font.Gotham
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Parent = parent
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+
+    local status = Instance.new("Frame")
+    status.Size = UDim2.new(0, 20, 0, 20)
+    status.Position = UDim2.new(1, -30, 0.5, -10)
+    status.BackgroundColor3 = T.ToggleOff
+    status.Parent = btn
+    Instance.new("UICorner", status).CornerRadius = UDim.new(1, 0)
+
+    local enabled = false
+    local function set(state, ignoreCallback)
+        enabled = state
+        tween(status, {BackgroundColor3 = enabled and T.ToggleOn or T.ToggleOff})
+        if not ignoreCallback then callback(enabled) end
+    end
+
+    btn.MouseButton1Click:Connect(function()
+        set(not enabled)
+    end)
+
+    local toggleObj = {set = set, get = function() return enabled end, status = status}
+    toggles[name] = toggleObj
+    return toggleObj
+end
+
+function createSlider(parent, name, min, max, default, callback)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 0, scaled(50))
+    frame.BackgroundColor3 = T.Panel
+    frame.BackgroundTransparency = 0.4
+    frame.Parent = parent
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -20, 0, 25)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name .. ": " .. default
+    label.TextColor3 = T.Text
+    label.TextSize = 10
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = frame
+
+    local bar = Instance.new("Frame")
+    bar.Size = UDim2.new(1, -20, 0, 4)
+    bar.Position = UDim2.new(0, 10, 0, 35)
+    bar.BackgroundColor3 = T.ToggleOff
+    bar.Parent = frame
+    Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    fill.BackgroundColor3 = T.Accent
+    fill.Parent = bar
+    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+
+    local isDragging = false
+    local function update(input)
+        local pos = math.clamp((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+        local val = math.floor(min + (max - min) * pos)
+        fill.Size = UDim2.new(pos, 0, 1, 0)
+        label.Text = name .. ": " .. val
+        callback(val)
+    end
+
+    bar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            isDragging = true
+            update(input)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if isDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            update(input)
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            isDragging = false
+        end
+    end)
+
+    sliders[name] = {set = function(val)
+        val = math.clamp(val, min, max)
+        local pos = (val - min) / (max - min)
+        fill.Size = UDim2.new(pos, 0, 1, 0)
+        label.Text = name .. ": " .. val
+        callback(val)
+    end, fill = fill}
+    return sliders[name]
+end
+
+function createDropdown(parent, name, options, callback)
+    options = options or {}
+    callback = callback or function() end
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, 0, 0, scaled(40))
+    frame.BackgroundColor3 = T.Panel
+    frame.BackgroundTransparency = 0.4
+    frame.ClipsDescendants = true
+    frame.Parent = parent
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, scaled(40))
+    btn.BackgroundTransparency = 1
+    btn.Text = "  " .. name .. "  v"
+    btn.TextColor3 = T.Text
+    btn.TextSize = 12
+    btn.Font = Enum.Font.Gotham
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Parent = frame
+
+    local list = Instance.new("ScrollingFrame")
+    list.Size = UDim2.new(1, 0, 1, -scaled(40))
+    list.Position = UDim2.new(0, 0, 0, scaled(40))
+    list.BackgroundTransparency = 1
+    list.BorderSizePixel = 0
+    list.ScrollBarThickness = 2
+    list.ScrollBarImageColor3 = T.Accent
+    list.CanvasSize = UDim2.new(0, 0, 0, 0)
+    list.Parent = frame
+    local listLayout = Instance.new("UIListLayout", list)
+    listLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        list.CanvasSize = UDim2.new(0, 0, 0, listLayout.AbsoluteContentSize.Y)
+    end)
+
+    local open = false
+    btn.MouseButton1Click:Connect(function()
+        open = not open
+        btn.Text = "  " .. name .. (open and "  ^" or "  v")
+        tween(frame, {Size = UDim2.new(1, 0, 0, open and scaled(160) or scaled(40))})
+    end)
+
+    local function select(opt, ignoreCallback)
+        open = false
+        btn.Text = "  " .. name .. " : " .. tostring(opt) .. "  v"
+        tween(frame, {Size = UDim2.new(1, 0, 0, scaled(40))})
+        if not ignoreCallback then pcall(callback, opt) end
+    end
+
+    local function updateOptions(newOptions)
+        for _, child in ipairs(list:GetChildren()) do
+            if child:IsA("TextButton") then child:Destroy() end
+        end
+        for _, opt in ipairs(newOptions) do
+            local ob = Instance.new("TextButton")
+            ob.Size = UDim2.new(1, 0, 0, scaled(30))
+            ob.BackgroundColor3 = T.PanelAlt
+            ob.BackgroundTransparency = 0.4
+            ob.Text = "  " .. tostring(opt)
+            ob.TextColor3 = T.TextDim
+            ob.TextSize = 10
+            ob.Font = Enum.Font.Gotham
+            ob.TextXAlignment = Enum.TextXAlignment.Left
+            ob.Parent = list
+            ob.MouseButton1Click:Connect(function()
+                select(opt)
+            end)
+            ob.MouseEnter:Connect(function()
+                tween(ob, {BackgroundTransparency = 0.2})
+            end)
+            ob.MouseLeave:Connect(function()
+                tween(ob, {BackgroundTransparency = 0.4})
+            end)
+        end
+    end
+
+    updateOptions(options)
+    return {select = select, updateOptions = updateOptions}
+end
+
+function createButton(parent, name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, scaled(35))
+    btn.BackgroundColor3 = T.Accent
+    btn.Text = name
+    btn.TextColor3 = T.BG
+    btn.TextSize = 12
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = parent
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+    btn.MouseButton1Click:Connect(function() pcall(callback) end)
+    return btn
+end
+
+-- ============================================================
+-- Create all tabs (MAIN, PLAYER, TELEPORT, VISUALS, UI SETTINGS)
+-- EXTRAS tab removed, MAIN tab toggles cleared
+-- ============================================================
+local mainTab = createTab("MAIN")
+-- MAIN tab toggles added below
+createToggle(mainTab, "Seek All", function(v)
+    getgenv().SeekAll_Enabled = v
+    if v then
+        task.spawn(function()
+            local originalPos = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character.HumanoidRootPart.CFrame
+            if not originalPos then return end
+            local players = Players:GetPlayers()
+            for _, p in ipairs(players) do
+                if not getgenv().SeekAll_Enabled then break end
+                if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+                    local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local targetCF = p.Character.HumanoidRootPart.CFrame * CFrame.new(math.random(-2,2)*0.3, 0.5, math.random(-2,2)*0.3)
+                        hrp.CFrame = targetCF
+                        task.wait(1 + math.random()*0.2)
+                    end
+                end
+                task.wait(math.random() * 0.3 + 0.1)
+            end
+            if originalPos and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = originalPos
+            end
+            getgenv().SeekAll_Enabled = false
+            if toggles["Seek All"] then toggles["Seek All"].set(false, true) end
+        end)
+    end
+end)
+
+createToggle(mainTab, "Auto Coins", function(v)
+    getgenv().AutoCoins_Enabled = v
+    if v then
+        task.spawn(function()
+            local originalPos = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character.HumanoidRootPart.CFrame
+            if not originalPos then return end
+            local coins = {}
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if obj:IsA("BasePart") and (obj.Name:lower():find("coin") or obj.Name:lower():find("money") or obj.Name:lower():find("gold")) then
+                    table.insert(coins, obj)
+                end
+            end
+            for _, coin in ipairs(coins) do
+                if not getgenv().AutoCoins_Enabled then break end
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local coinCF = coin.CFrame * CFrame.new(math.random(-1,1)*0.5, 0.5, math.random(-1,1)*0.5)
+                    LocalPlayer.Character.HumanoidRootPart.CFrame = coinCF
+                    task.wait(0.5 + math.random()*0.2)
+                    if originalPos then
+                        LocalPlayer.Character.HumanoidRootPart.CFrame = originalPos
+                    end
+                    task.wait(math.random() * 0.3 + 0.2)
+                end
+            end
+            if originalPos and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = originalPos
+            end
+            getgenv().AutoCoins_Enabled = false
+            if toggles["Auto Coins"] then toggles["Auto Coins"].set(false, true) end
+        end)
+    end
+end)
+
+local playerTab = createTab("PLAYER")
+local teleportTab = createTab("TELEPORT")
+local espTab = createTab("VISUALS")
+local settingsTab = createTab("UI SETTINGS")
+
+-- PLAYER TAB
+createToggle(playerTab, "Enable WalkSpeed", function(v) getgenv().WalkSpeed_Enabled = v end)
+createSlider(playerTab, "WalkSpeed", 16, 300, 16, function(v) getgenv().WalkSpeed_Value = v end)
+createToggle(playerTab, "No Clip", function(v) getgenv().NoClip_Enabled = v end)
+createToggle(playerTab, "Infinite Jump", function(v) getgenv().InfJump_Enabled = v end)
+createSlider(playerTab, "Camera FOV", 30, 200, 70, function(v) getgenv().FOV_Value = v end)
+
+-- TELEPORT TAB
+local selectedPlayer = nil
+local previousPos = nil
+local playerDropdown = createDropdown(teleportTab, "Select Player", {}, function(v) selectedPlayer = v end)
+
+local function updatePlayerList()
+    local names = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then table.insert(names, p.Name) end
+    end
+    playerDropdown.updateOptions(names)
+end
+
+task.spawn(function()
+    while true do
+        updatePlayerList()
+        task.wait(30)
+    end
+end)
+
+createButton(teleportTab, "Teleport to Player", function()
+    if selectedPlayer then
+        local target = Players:FindFirstChild(selectedPlayer)
+        if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            previousPos = LocalPlayer.Character.HumanoidRootPart.CFrame
+            LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame
+        end
+    end
+end)
+
+createButton(teleportTab, "Return to Previous Position", function()
+    if previousPos and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = previousPos
+    end
+end)
+
+-- TP to Safe Place toggle
+createToggle(teleportTab, "TP to Safe Place", function(v)
+    getgenv().SafePlace_Enabled = v
+    if v then
+        -- Teleport to safe place immediately
+        pcall(function()
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = SAFE_PLACE_CFRAME
+            end
+        end)
+        -- Now start the loop to keep player locked
+        task.spawn(function()
+            while getgenv().SafePlace_Enabled do
+                pcall(function()
+                    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                        local hrp = LocalPlayer.Character.HumanoidRootPart
+                        hrp.CFrame = SAFE_PLACE_CFRAME
+                        hrp.Velocity = Vector3.zero
+                        hrp.AssemblyLinearVelocity = Vector3.zero
+                        local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                        if hum then
+                            hum.WalkSpeed = 0
+                            hum.PlatformStand = true
+                        end
+                    end
+                end)
+                task.wait(0.1)
+            end
+            -- When toggled off, restore speed and PlatformStand
+            pcall(function()
+                if LocalPlayer.Character then
+                    local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                    if hum then
+                        hum.WalkSpeed = 16
+                        hum.PlatformStand = false
+                    end
+                end
+            end)
+        end)
+    else
+        -- Turn off loop (handled by while condition)
+        -- Also restore speed
+        pcall(function()
+            if LocalPlayer.Character then
+                local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                if hum then
+                    hum.WalkSpeed = 16
+                    hum.PlatformStand = false
+                end
+            end
+        end)
+    end
+end)
+
+-- VISUALS TAB
+createToggle(espTab, "Master ESP", function(state) getgenv().ESP_Enabled = state end)
+createToggle(espTab, "Show Names", function(state) getgenv().ESP_Names = state end)
+createToggle(espTab, "Show Boxes", function(state) getgenv().ESP_Boxes = state end)
+createToggle(espTab, "Show Lines", function(state) getgenv().ESP_Tracers = state end)
+-- Role ESP toggle
+createToggle(espTab, "Role ESP", function(state) getgenv().ESP_Roles = state end)
+
+-- SETTINGS TAB
+createToggle(settingsTab, "FPS Booster", function(v)
+    getgenv().FPSBooster_Enabled = v
+    if v then
+        -- Save all original settings
+        getgenv().OriginalShadows = game:GetService("Lighting").GlobalShadows
+        getgenv().OriginalBrightness = game:GetService("Lighting").Brightness
+        getgenv().OriginalTechnology = game:GetService("Lighting").Technology
+        getgenv().OriginalQualityLevel = settings().Rendering.QualityLevel
+        getgenv().OriginalGraphicsMode = settings().Rendering.GraphicsMode
+        getgenv().OriginalRenderDistance = settings().Rendering.RenderDistance
+        getgenv().OriginalParticleQuality = settings().Rendering.ParticleQuality
+        getgenv().OriginalTextureQuality = settings().Rendering.TextureQuality
+
+        -- Apply maximum performance settings for FPS & lower ping
+        game:GetService("Lighting").GlobalShadows = false
+        game:GetService("Lighting").Brightness = 1.5
+        game:GetService("Lighting").Technology = Enum.Technology.Compatibility
+        pcall(function()
+            settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+            settings().Rendering.GraphicsMode = Enum.GraphicsMode.Legacy
+            settings().Rendering.RenderDistance = 400
+            settings().Rendering.ParticleQuality = Enum.ParticleQuality.Low
+            settings().Rendering.TextureQuality = Enum.TextureQuality.Low
+        end)
+    else
+        -- Restore all original settings
+        if getgenv().OriginalShadows ~= nil then
+            game:GetService("Lighting").GlobalShadows = getgenv().OriginalShadows
+        end
+        if getgenv().OriginalBrightness ~= nil then
+            game:GetService("Lighting").Brightness = getgenv().OriginalBrightness
+        end
+        if getgenv().OriginalTechnology ~= nil then
+            game:GetService("Lighting").Technology = getgenv().OriginalTechnology
+        end
+        pcall(function()
+            if getgenv().OriginalQualityLevel ~= nil then
+                settings().Rendering.QualityLevel = getgenv().OriginalQualityLevel
+            end
+            if getgenv().OriginalGraphicsMode ~= nil then
+                settings().Rendering.GraphicsMode = getgenv().OriginalGraphicsMode
+            end
+            if getgenv().OriginalRenderDistance ~= nil then
+                settings().Rendering.RenderDistance = getgenv().OriginalRenderDistance
+            end
+            if getgenv().OriginalParticleQuality ~= nil then
+                settings().Rendering.ParticleQuality = getgenv().OriginalParticleQuality
+            end
+            if getgenv().OriginalTextureQuality ~= nil then
+                settings().Rendering.TextureQuality = getgenv().OriginalTextureQuality
+            end
+        end)
+    end
+end)
+
+local themeDropdown = createDropdown(settingsTab, "UI Theme", {"Black & Purple (Default)","Dark Red","Dark Blue","Dark Green","Neon Orange","Cyan Wave","Hot Pink","RGB Glow"}, function(v)
+    getgenv().Selected_Theme = v
+    if rgbUpdateConnection then rgbUpdateConnection:Disconnect(); rgbUpdateConnection = nil end
+    rgbThemeActive = false
+    if v == "RGB Glow" then
+        rgbThemeActive = true
+        rgbUpdateConnection = RunService.Heartbeat:Connect(function()
+            rgbHue = (rgbHue + 0.008) % 1
+            local col = Color3.fromHSV(rgbHue, 1, 0.8)
+            T.Border = col; T.Accent = col; T.ToggleOn = col
+            pcall(function()
+                stroke.Color = col; title.TextColor3 = col
+                closeBtn.TextColor3 = col; minBtn.TextColor3 = col
+                toggleBtn.TextColor3 = col; tStroke.Color = col
+                fpsPingLabel.TextColor3 = T.TextDim  -- keep dim
+
+                -- Update tab colors
+                for _, tabBtn in ipairs(tabs) do
+                    if tabBtn == currentTab.btn then
+                        tabBtn.TextColor3 = col
+                    else
+                        tabBtn.TextColor3 = T.TextDim
+                    end
+                end
+
+                -- Update all toggles' status indicators and slider fills
+                for _, toggleObj in pairs(toggles) do
+                    if toggleObj.get() then
+                        toggleObj.status.BackgroundColor3 = col
+                    else
+                        toggleObj.status.BackgroundColor3 = T.ToggleOff
+                    end
+                end
+                for _, sliderObj in pairs(sliders) do
+                    if sliderObj.fill then
+                        sliderObj.fill.BackgroundColor3 = col
+                    end
+                end
+            end)
+        end)
+        return
+    end
+    if v == "Dark Red" then T.Border = Color3.fromRGB(200,20,40); T.Accent = Color3.fromRGB(220,30,55); T.ToggleOn = Color3.fromRGB(200,25,50)
+    elseif v == "Dark Blue" then T.Border = Color3.fromRGB(0,80,200); T.Accent = Color3.fromRGB(0,120,255); T.ToggleOn = Color3.fromRGB(0,120,255)
+    elseif v == "Dark Green" then T.Border = Color3.fromRGB(0,140,40); T.Accent = Color3.fromRGB(0,180,60); T.ToggleOn = Color3.fromRGB(0,180,60)
+    elseif v == "Neon Orange" then T.Border = Color3.fromRGB(255,80,0); T.Accent = Color3.fromRGB(255,120,0); T.ToggleOn = Color3.fromRGB(255,120,0)
+    elseif v == "Cyan Wave" then T.Border = Color3.fromRGB(0,180,200); T.Accent = Color3.fromRGB(0,220,255); T.ToggleOn = Color3.fromRGB(0,220,255)
+    elseif v == "Hot Pink" then T.Border = Color3.fromRGB(220,20,120); T.Accent = Color3.fromRGB(255,50,150); T.ToggleOn = Color3.fromRGB(255,50,150)
+    else T.Border = Color3.fromRGB(128,0,200); T.Accent = Color3.fromRGB(160,0,220); T.ToggleOn = Color3.fromRGB(160,0,220) end
+
+    stroke.Color = T.Border
+    title.TextColor3 = T.Accent
+    closeBtn.TextColor3 = T.Accent
+    minBtn.TextColor3 = T.Accent
+    toggleBtn.TextColor3 = T.Accent
+    tStroke.Color = T.Border
+    for _, tabBtn in ipairs(tabs) do
+        if tabBtn == currentTab.btn then
+            tabBtn.TextColor3 = T.Accent
+        else
+            tabBtn.TextColor3 = T.TextDim
+        end
+    end
+    -- Update toggle statuses and slider fills for non-RGB themes as well
+    for _, toggleObj in pairs(toggles) do
+        if toggleObj.get() then
+            toggleObj.status.BackgroundColor3 = T.ToggleOn
+        else
+            toggleObj.status.BackgroundColor3 = T.ToggleOff
+        end
+    end
+    for _, sliderObj in pairs(sliders) do
+        if sliderObj.fill then
+            sliderObj.fill.BackgroundColor3 = T.Accent
+        end
+    end
+end)
+
+-- Save/Load/Unload buttons
+createButton(settingsTab, "Save Settings", function()
+    local config = {
+        ESP_Enabled = getgenv().ESP_Enabled,
+        ESP_Names = getgenv().ESP_Names,
+        ESP_Boxes = getgenv().ESP_Boxes,
+        ESP_Tracers = getgenv().ESP_Tracers,
+        ESP_Roles = getgenv().ESP_Roles,
+        Selected_Theme = getgenv().Selected_Theme,
+        Auto_Buy = getgenv().Auto_Buy,
+        Auto_Upgrade = getgenv().Auto_Upgrade,
+        Auto_Rebirth = getgenv().Auto_Rebirth,
+        Auto_Evolve = getgenv().Auto_Evolve,
+        Auto_Ascend = getgenv().Auto_Ascend,
+        Collect_Fruits = getgenv().Collect_Fruits,
+        Xray_Enabled = getgenv().Xray_Enabled,
+        WalkSpeed_Enabled = getgenv().WalkSpeed_Enabled,
+        WalkSpeed_Value = getgenv().WalkSpeed_Value,
+        NoClip_Enabled = getgenv().NoClip_Enabled,
+        InfJump_Enabled = getgenv().InfJump_Enabled,
+        Anti_AFK = getgenv().Anti_AFK or false,
+        FOV_Value = getgenv().FOV_Value,
+        SeekAll_Enabled = getgenv().SeekAll_Enabled,
+        AutoCoins_Enabled = getgenv().AutoCoins_Enabled,
+        SafePlace_Enabled = getgenv().SafePlace_Enabled,
+        Menu_Position = {mainFrame.Position.X.Scale, mainFrame.Position.X.Offset, mainFrame.Position.Y.Scale, mainFrame.Position.Y.Offset},
+        Button_Position = {toggleBtn.Position.X.Scale, toggleBtn.Position.X.Offset, toggleBtn.Position.Y.Scale, toggleBtn.Position.Y.Offset}
+    }
+    pcall(function()
+        if writefile then
+            writefile("VoltBoltV4_Config.json", HttpService:JSONEncode(config))
+            print("[VOLT BOLT V4] Settings saved.")
+        end
+    end)
+end)
+
+createButton(settingsTab, "Load Settings", function()
+    pcall(function()
+        if isfile and isfile("VoltBoltV4_Config.json") then
+            local data = HttpService:JSONDecode(readfile("VoltBoltV4_Config.json"))
+            if data then
+                if toggles["Master ESP"] then toggles["Master ESP"].set(data.ESP_Enabled) end
+                if toggles["Show Names"] then toggles["Show Names"].set(data.ESP_Names) end
+                if toggles["Show Boxes"] then toggles["Show Boxes"].set(data.ESP_Boxes) end
+                if toggles["Show Lines"] then toggles["Show Lines"].set(data.ESP_Tracers) end
+                if toggles["Role ESP"] then toggles["Role ESP"].set(data.ESP_Roles) end
+                if data.Selected_Theme then themeDropdown.select(data.Selected_Theme) end
+
+                if toggles["Auto Buy"] then toggles["Auto Buy"].set(data.Auto_Buy) end
+                if toggles["Auto Upgrade"] then toggles["Auto Upgrade"].set(data.Auto_Upgrade) end
+                if toggles["Auto Rebirth"] then toggles["Auto Rebirth"].set(data.Auto_Rebirth) end
+                if toggles["Auto Evolve"] then toggles["Auto Evolve"].set(data.Auto_Evolve) end
+                if toggles["Auto Ascend"] then toggles["Auto Ascend"].set(data.Auto_Ascend) end
+                if toggles["Collect Fruits"] then toggles["Collect Fruits"].set(data.Collect_Fruits) end
+                if toggles["X-ray"] then toggles["X-ray"].set(data.Xray_Enabled) end
+                if toggles["Anti AFK"] then toggles["Anti AFK"].set(data.Anti_AFK) end
+
+                if toggles["Enable WalkSpeed"] then toggles["Enable WalkSpeed"].set(data.WalkSpeed_Enabled) end
+                if toggles["No Clip"] then toggles["No Clip"].set(data.NoClip_Enabled) end
+                if toggles["Infinite Jump"] then toggles["Infinite Jump"].set(data.InfJump_Enabled) end
+
+                if data.WalkSpeed_Value and sliders["WalkSpeed"] then sliders["WalkSpeed"].set(data.WalkSpeed_Value) end
+                if data.FOV_Value and sliders["Camera FOV"] then sliders["Camera FOV"].set(data.FOV_Value) end
+
+                if data.SeekAll_Enabled and toggles["Seek All"] then toggles["Seek All"].set(data.SeekAll_Enabled) end
+                if data.AutoCoins_Enabled and toggles["Auto Coins"] then toggles["Auto Coins"].set(data.AutoCoins_Enabled) end
+                if data.SafePlace_Enabled and toggles["TP to Safe Place"] then toggles["TP to Safe Place"].set(data.SafePlace_Enabled) end
+
+                if data.Menu_Position then mainFrame.Position = UDim2.new(data.Menu_Position[1], data.Menu_Position[2], data.Menu_Position[3], data.Menu_Position[4]) end
+                if data.Button_Position then toggleBtn.Position = UDim2.new(data.Button_Position[1], data.Button_Position[2], data.Button_Position[3], data.Button_Position[4]) end
+
+                print("[VOLT BOLT V4] Settings loaded.")
+            end
+        end
+    end)
+end)
+
+createButton(settingsTab, "Unload GUI", function()
+    -- Turn off all toggles
+    getgenv().Auto_Buy = false
+    getgenv().Auto_Upgrade = false
+    getgenv().Auto_Rebirth = false
+    getgenv().Auto_Evolve = false
+    getgenv().Auto_Ascend = false
+    getgenv().Collect_Fruits = false
+    getgenv().Xray_Enabled = false
+    getgenv().WalkSpeed_Enabled = false
+    getgenv().NoClip_Enabled = false
+    getgenv().InfJump_Enabled = false
+    getgenv().ESP_Enabled = false
+    getgenv().ESP_Names = false
+    getgenv().ESP_Boxes = false
+    getgenv().ESP_Tracers = false
+    getgenv().ESP_Roles = false
+    getgenv().Anti_AFK = false
+    getgenv().SafePlace_Enabled = false
+
+    pcall(function() sg:Destroy() end)
+    pcall(function() espFolder:Destroy() end)
+end)
+
+-- ============================================================
+-- ESP Logic (Fixed) – with Role ESP support
+-- ============================================================
+local espFolder = Instance.new("Folder", CoreGui)
+espFolder.Name = "VoltBolt_ESP_V4"
+
+-- Helper function to detect player role (Seeker or Innocent) - enhanced for 100 Player Hide and Seek
+local function getPlayerRole(plr)
+    if plr == LocalPlayer then return "Innocent" end -- ignore self
+
+    -- Check various common indicators for Seeker/It
+    -- 1. Team name
+    if plr.Team and (plr.Team.Name == "Seeker" or plr.Team.Name:lower():find("seeker") or plr.Team.Name == "It" or plr.Team.Name:lower():find("it")) then
+        return "Seeker"
+    end
+
+    -- 2. Attributes
+    if plr:GetAttribute("Seeker") == true then return "Seeker" end
+    if plr:GetAttribute("IsSeeker") == true then return "Seeker" end
+    if plr:GetAttribute("It") == true then return "Seeker" end
+    if plr:GetAttribute("Role") and (plr:GetAttribute("Role") == "Seeker" or plr:GetAttribute("Role") == "It") then return "Seeker" end
+
+    -- 3. Children objects
+    if plr:FindFirstChild("Seeker") then return "Seeker" end
+    if plr:FindFirstChild("IsSeeker") then return "Seeker" end
+    if plr:FindFirstChild("It") then return "Seeker" end
+    if plr:FindFirstChild("Role") and plr.Role.Value and (plr.Role.Value == "Seeker" or plr.Role.Value == "It") then return "Seeker" end
+
+    -- 4. Character checks
+    local char = plr.Character
+    if char then
+        if char:FindFirstChild("Seeker") then return "Seeker" end
+        if char:FindFirstChild("It") then return "Seeker" end
+        if char:FindFirstChild("SeekerTag") then return "Seeker" end
+        -- Check humanoid attributes
+        local hum = char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            if hum:GetAttribute("Seeker") == true then return "Seeker" end
+            if hum:GetAttribute("It") == true then return "Seeker" end
+            if hum:FindFirstChild("Seeker") then return "Seeker" end
+        end
+        -- Check if the character has a specific accessory/tool often given to seekers
+        for _, child in ipairs(char:GetChildren()) do
+            if child:IsA("Tool") and (child.Name:lower():find("seeker") or child.Name:lower():find("it") or child.Name:lower():find("knife") or child.Name:lower():find("sword")) then
+                return "Seeker"
+            end
+        end
+    end
+
+    -- 5. Check if the player is in a global folder/list of seekers
+    local seekersFolder = workspace:FindFirstChild("Seekers") or game:FindFirstChild("Seekers")
+    if seekersFolder and seekersFolder:FindFirstChild(plr.Name) then return "Seeker" end
+    seekersFolder = workspace:FindFirstChild("ItList") or game:FindFirstChild("ItList")
+    if seekersFolder and seekersFolder:FindFirstChild(plr.Name) then return "Seeker" end
+
+    -- 6. Check for a CollectionService tag
+    if game:GetService("CollectionService"):HasTag(plr, "Seeker") then return "Seeker" end
+    if game:GetService("CollectionService"):HasTag(plr, "It") then return "Seeker" end
+
+    -- Default to Innocent
+    return "Innocent"
+end
+
+local function createESP(player)
+    local tracer = Drawing.new("Line")
+    tracer.Visible = false
+    tracer.Color = T.Accent
+    tracer.Thickness = 1
+    tracer.Transparency = 1
+
+    local function update()
+        local char = player.Character
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")
+        if not player.Parent or not char then
+            tracer.Visible = false
+            return
+        end
+
+        local container = espFolder:FindFirstChild(player.Name) or Instance.new("Folder", espFolder)
+        container.Name = player.Name
+
+        -- Determine color based on Role ESP
+        local roleColor = T.Accent
+        if getgenv().ESP_Roles then
+            local role = getPlayerRole(player)
+            if role == "Seeker" then
+                roleColor = Color3.fromRGB(255, 0, 0) -- Red
+            else
+                roleColor = Color3.fromRGB(0, 255, 0) -- Green
+            end
+        end
+
+        -- Name ESP
+        local bg = container:FindFirstChild("NameTag")
+        if getgenv().ESP_Enabled and getgenv().ESP_Names and hrp then
+            if not bg then
+                bg = Instance.new("BillboardGui", container);
+                bg.Name = "NameTag"; bg.Size = UDim2.new(0, 100, 0, 20); bg.AlwaysOnTop = true;
+                bg.ExtentsOffset = Vector3.new(0, 3, 0)
+                local lbl = Instance.new("TextLabel", bg);
+                lbl.Size = UDim2.new(1, 0, 1, 0); lbl.BackgroundTransparency = 1; lbl.TextColor3 = T.Accent; lbl.TextStrokeTransparency = 0; lbl.Font = Enum.Font.Code;
+                lbl.TextSize = 10
+            end
+            bg.Adornee = hrp;
+            bg.TextLabel.Text = player.Name
+            bg.TextLabel.TextColor3 = roleColor
+        elseif bg then bg:Destroy() end
+
+        -- Box ESP
+        local box = container:FindFirstChild("Box")
+        if getgenv().ESP_Enabled and getgenv().ESP_Boxes and char then
+            if not box then box = Instance.new("Highlight", container);
+                box.Name = "Box"; box.FillTransparency = 1; box.OutlineColor = T.Accent; box.OutlineTransparency = 0 end
+            box.Adornee = char
+            box.OutlineColor = roleColor
+        elseif box then box:Destroy() end
+
+        -- Tracer ESP
+        if getgenv().ESP_Enabled and getgenv().ESP_Tracers and hrp then
+            local screenPos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
+            if onScreen then
+                tracer.From = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y)
+                tracer.To = Vector2.new(screenPos.X, screenPos.Y)
+                tracer.Visible = true
+                tracer.Color = roleColor
+            else tracer.Visible = false end
+        else tracer.Visible = false end
+    end
+
+    RunService.RenderStepped:Connect(function()
+        if player ~= LocalPlayer then pcall(update) else tracer.Visible = false end
+    end)
+end
+
+for _, p in ipairs(Players:GetPlayers()) do createESP(p) end
+Players.PlayerAdded:Connect(createESP)
+
+-- ============================================================
+-- GAME LOGIC LOOPS – optimized with small delays for lower ping & lag
+-- ============================================================
+local userTycoon = nil
+local function findTycoon()
+    for _, v in pairs(workspace:GetChildren()) do
+        if v:IsA("Folder") and v.Name:match("Tycoon%d") then
+            if v:FindFirstChild("Owner") and v.Owner.Value == LocalPlayer then
+                return v
+            end
+        end
+    end
+end
+
+task.spawn(function()
+    while true do
+        if not userTycoon or not userTycoon.Parent then
+            userTycoon = findTycoon()
+        end
+        task.wait(0.5)
+    end
+end)
+
+-- Auto Buy
+task.spawn(function()
+    while true do
+        task.wait(0.2)  -- reduced from every frame to reduce load
+        pcall(function()
+        if getgenv().Auto_Buy and userTycoon then
+            local purchases = userTycoon:FindFirstChild("Purchases")
+            if purchases then
+                for i = 1, 3 do
+                    for _, obj in ipairs(purchases:GetDescendants()) do
+                        if obj:IsA("Model") and obj:GetAttribute("Shown") == true and obj:GetAttribute("Purchased") ~= true then
+                            local purchase = obj:FindFirstChild("Purchase")
+                            if purchase then pcall(function() purchase:InvokeServer() end) end
+                        end
+                    end
+                end
+            end
+        end
+        end)
+    end
+end)
+
+-- Auto Upgrade
+task.spawn(function()
+    while true do
+        task.wait(0.2)  -- reduced frequency
+        pcall(function()
+        if getgenv().Auto_Upgrade and userTycoon then
+            local purchases = userTycoon:FindFirstChild("Purchases")
+            if purchases then
+                for i = 1, 50 do
+                    for _, obj in ipairs(purchases:GetDescendants()) do
+                        if obj:IsA("RemoteFunction") and obj.Name == "Upgrade" then
+                            pcall(function() obj:InvokeServer(1) end)
+                        end
+                    end
+                end
+            end
+        end
+        end)
+    end
+end)
+
+-- Auto Rebirth
+task.spawn(function()
+    while true do
+        task.wait(0.2)  -- reduced frequency
+        pcall(function()
+        if getgenv().Auto_Rebirth and userTycoon then
+            local remotes = userTycoon:FindFirstChild("Remotes")
+            local remote = remotes and remotes:FindFirstChild("Rebirth")
+            if remote then
+                for i = 1, 3 do
+                    pcall(function() remote:InvokeServer() end)
+                end
+            end
+        end
+        end)
+    end
+end)
+
+-- Auto Evolve
+task.spawn(function()
+    while true do
+        task.wait(0.2)  -- reduced frequency
+        pcall(function()
+        if getgenv().Auto_Evolve and userTycoon then
+            local remotes = userTycoon:FindFirstChild("Remotes")
+            local remote = remotes and remotes:FindFirstChild("Evolve")
+            if remote then
+                for i = 1, 3 do
+                    pcall(function() remote:InvokeServer() end)
+                end
+            end
+        end
+        end)
+    end
+end)
+
+-- Auto Ascend
+task.spawn(function()
+    while true do
+        task.wait(0.2)  -- reduced frequency
+        pcall(function()
+        if getgenv().Auto_Ascend and userTycoon then
+            local remotes = userTycoon:FindFirstChild("Remotes")
+            local remote = remotes and remotes:FindFirstChild("Ascend")
+            if remote then
+                for i = 1, 3 do
+                    pcall(function() remote:InvokeServer() end)
+                end
+            end
+        end
+        end)
+    end
+end)
+
+-- Collect Fruits - optimized to collect all fruits without causing server lag
+-- This version fires each detector slightly slower to prevent server overload
+local fruitDetectors = {}
+local fruitCooldowns = {}  -- per-detector cooldown timestamps
+
+local function checkObj(obj)
+    if obj:IsA("ClickDetector") then
+        local p = obj.Parent
+        if p and (p.Name == "ClickPart" or p.Name == "Fruit" or (p.Parent and p.Parent.Name == "Fruit")) then
+            if not table.find(fruitDetectors, obj) then
+                table.insert(fruitDetectors, obj)
+            end
+        end
+    end
+end
+
+workspace.DescendantAdded:Connect(checkObj)
+
+task.spawn(function()
+    while true do
+        if getgenv().Collect_Fruits then
+            -- Refresh the detector list by scanning the entire workspace
+            fruitDetectors = {}
+            pcall(function()
+                for _, v in ipairs(workspace:GetDescendants()) do
+                    checkObj(v)
+                end
+            end)
+
+            -- Fire each detector with a small delay between each to spread the load
+            for _, det in ipairs(fruitDetectors) do
+                if det and det.Parent then
+                    local now = os.clock()
+                    local last = fruitCooldowns[det] or 0
+                    if now - last >= 0.5 then  -- 0.5 second cooldown per detector to avoid spam
+                        pcall(function() fireclickdetector(det) end)
+                        fruitCooldowns[det] = now
+                        task.wait(0.025)  -- tiny delay between each fire to prevent flooding
+                    end
+                end
+            end
+        end
+        task.wait(0.2)  -- scan cycle every 0.2 seconds (slightly slower to reduce load)
+    end
+end)
+
+-- WalkSpeed, NoClip, InfJump
+RunService.Stepped:Connect(function()
+    if LocalPlayer.Character then
+        if getgenv().WalkSpeed_Enabled then
+            LocalPlayer.Character.Humanoid.WalkSpeed = getgenv().WalkSpeed_Value
+        end
+        if getgenv().NoClip_Enabled then
+            for _, v in pairs(LocalPlayer.Character:GetDescendants()) do
+                if v:IsA("BasePart") then v.CanCollide = false end
+            end
+        end
+    end
+end)
+
+-- FOV
+local BASE_FOV_CAP = 120
+RunService.RenderStepped:Connect(function()
+    if Camera then
+        local fov = getgenv().FOV_Value or 70
+        if fov <= BASE_FOV_CAP then
+            Camera.FieldOfView = fov
+        else
+            Camera.FieldOfView = BASE_FOV_CAP
+            local zoomBack = (fov - BASE_FOV_CAP) * 0.25
+            Camera.CFrame = Camera.CFrame * CFrame.new(0, 0, zoomBack)
+        end
+    end
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if getgenv().InfJump_Enabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") then
+        LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+    end
+end)
+
+-- X-ray
+local wallTransparency = {}
+local function isWall(part)
+    if not part:IsA("BasePart") then return false end
+    local name = part.Name:lower()
+    if name:find("wall") or name:find("barrier") or name:find("door") or name:find("fence") then return true end
+    if part.Parent and (part.Parent.Name:lower():find("wall") or part.Parent.Name:lower():find("building") or part.Parent.Name:lower():find("map")) then return true end
+    if part.Size.X > 10 or part.Size.Y > 10 or part.Size.Z > 10 then return true end
+    return false
+end
+
+local lastXrayState = false
+task.spawn(function()
+    while true do
+        pcall(function()
+            local currentState = getgenv().Xray_Enabled
+            if currentState then
+                if not lastXrayState then
+                    for _, obj in ipairs(workspace:GetDescendants()) do
+                        if isWall(obj) then
+                            if not wallTransparency[obj] then
+                                wallTransparency[obj] = obj.Transparency
+                            end
+                            obj.Transparency = 0.5
+                        end
+                    end
+                    lastXrayState = true
+                else
+                    for _, obj in ipairs(workspace:GetDescendants()) do
+                        if isWall(obj) and not wallTransparency[obj] then
+                            wallTransparency[obj] = obj.Transparency
+                            obj.Transparency = 0.5
+                        end
+                    end
+                end
+                task.wait(2)
+            else
+                if lastXrayState then
+                    for obj, originalTrans in pairs(wallTransparency) do
+                        if obj and obj.Parent then
+                            obj.Transparency = originalTrans
+                        end
+                    end
+                    wallTransparency = {}
+                    lastXrayState = false
+                end
+                task.wait(0.2)
+            end
+        end)
+    end
+end)
+
+-- Dragging for Main Frame
+local dragging, dragStart, startPos
+header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true; dragStart = input.Position; startPos = mainFrame.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
+end)
+
+-- Dragging for Floating Toggle
+local tDragging, tDragStart, tStartPos
+toggleBtn.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        tDragging = true; tDragStart = input.Position; tStartPos = toggleBtn.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if tDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - tDragStart
+        toggleBtn.Position = UDim2.new(tStartPos.X.Scale, tStartPos.X.Offset + delta.X, tStartPos.Y.Scale, tStartPos.Y.Offset + delta.Y)
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then tDragging = false end
+end)
+
+print("[VOLT BOLT V4] Lemon Pill UI loaded successfully.")
